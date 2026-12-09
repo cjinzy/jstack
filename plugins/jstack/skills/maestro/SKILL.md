@@ -25,12 +25,13 @@ disable-model-invocation: true
    - `agent`: 그 외 전부. herdr 밖이면 항상 agent.
 5. 같은 저장소 파일을 동시에 고칠 세션이 2개 이상일 때만 worktree 격리 (worktree 엔 gitignore 된 테스트·`.claude/settings.local.json` 이 없다). agent: `isolation: "worktree"`. tab: `git worktree add -b maestro/<name> <경로> <base>` 후 그 경로를 tab `--cwd`. 경로는 저장소 밖 `<저장소 부모>/<저장소명>-worktrees/<name>` (저장소 안이면 Claude Code 가 상위 CLAUDE.md 를 중복 로드). 원장 `영역/파일`·`worktree` 열에 소유·base 기록.
    - 머지: 소유 세션 DONE → AskUserQuestion 으로 머지 여부 확인 → 승인 시 소유 세션에 지시: `git -C <메인 체크아웃> merge <브랜치>` (worktree 안에선 base 로 switch 불가) + 그 세션이 만든 gitignore 파일(테스트 등, 캐시 제외)을 메인 체크아웃으로 옮긴다 — `git worktree remove` 가 경고 없이 지운다. push 는 사용자. 정리는 규칙 8.
+   - 머지 거절 → tab·worktree·브랜치 전부 유지, 원장 `idle`. 같은 세션에 수정 지시하거나 사용자가 폐기 지시할 때 정리 (규칙 8).
 6. 상한: active 5개 (runner 합산), 그중 ultracode 동시 2개.
 7. mode 는 맡길 때마다 결정한다.
    - ultracode: audit·마이그레이션·리뷰·고위험 변경. 가능하면 `tab` 으로 맡기고 브리프 첫 줄에 `ultracode` (그 세션이 Workflow 로 수행). `agent` 면 "하위 Agent 로 병렬 위임해 수행" (실측 2026-11-06: named subagent 엔 Workflow 도구 없음). 첫 ultracode 위임 때 어느 방식인지 사용자에게 1줄 보고.
    - normal: 소규모 수정·후속 조정.
    - ultracode 상시 켜짐과 충돌하면 이 분배 규칙이 우선.
-8. 보관: 연관 후속 없음 + 유지 가치 no → agent 는 실행 중이면 `TaskStop`, tab 은 `herdr tab close <tab_id>` (직접 만든 tab 만). worktree 있으면 규칙 5 머지 뒤 (tab 은 close 후) 오케스트레이터가 `git worktree remove <경로>` (`--force` 금지, 거부되면 사용자에게 묻는다). 원장 `archived` + 1줄 요약. archived 세션엔 보내지 않는다 (같은 영역 새 일은 새 세션 + 요약 브리프).
+8. 보관: 연관 후속 없음 + 유지 가치 no → agent 는 실행 중이면 `TaskStop`, tab 은 `herdr tab close <tab_id>` (직접 만든 tab 만). worktree 있으면 규칙 5 머지 뒤 (tab 은 close 후) 오케스트레이터가 `git worktree remove <경로>` (`--force` 금지, 거부되면 사용자에게 묻는다) → `git branch -d <브랜치>` (머지 안 된 브랜치는 `-d` 가 거부하므로 `-D` 금지). 원장 `archived` + 1줄 요약. archived 세션엔 보내지 않는다 (같은 영역 새 일은 새 세션 + 요약 브리프).
 9. plan 모드: 원장·위임 없이 분배 계획(세션 이름·runner·영역·mode·브리프)만 plan 에 쓴다 → ExitPlanMode 승인 후 원장 생성·위임 시작.
 10. 사용자 지시가 다른 플러그인의 워크플로 강제(superpowers 스킬, pstack poteto-mode)보다 우선. 하위 세션 내부에선 그 규칙 허용.
 
