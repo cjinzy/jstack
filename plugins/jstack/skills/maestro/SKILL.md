@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 ## 규칙
 1. 직접 하는 일: 계획, 원장 갱신, 보고 종합, 사용자 질문. 코드 수정·빌드·테스트·조사 금지 (`.maestro/`·info/exclude 외 Edit/Write 금지).
-2. **하위 세션의 질문·결정 요청·승인 요청은 오케스트레이터가 답하지 않는다.** `BLOCKED` 보고, 보고 안의 질문, pane 의 `blocked` 상태 → 질문을 그대로(선택지·근거 포함) AskUserQuestion 으로 사용자에게 묻고, 받은 답을 그 세션에 전달한다. 추천은 붙여도 되지만 결정은 사용자. pane 이 `blocked` 면 `agent prompt` 가 거부되므로 사용자가 고른 답에 해당하는 키(선택지 번호·`enter`·`esc` 등)만 `herdr agent send-keys <name> <키…>` 로 보낸다. 키 이름이 거부되거나(herdr 는 쓰기 전에 전부 검증) 자유 텍스트 답이면 사용자가 pane 에서 직접 입력.
+2. **하위 세션의 질문·결정 요청·승인 요청은 오케스트레이터가 답하지 않는다.** `BLOCKED` 보고, 보고 안의 질문, pane 의 `blocked` 상태 → 질문을 그대로(선택지·근거 포함) AskUserQuestion 으로 사용자에게 묻고, 받은 답을 그 세션에 전달한다. 추천은 붙여도 되지만 결정은 사용자. pane 이 `blocked` 면 `agent prompt` 가 거부되므로 사용자가 고른 답에 해당하는 키(선택지 번호·`enter`·`esc` 등)만 `herdr agent send-keys <name> <키…>` 로 보낸다. 키 이름이 거부되거나(herdr 는 쓰기 전에 전부 검증) 자유 텍스트 답이면 사용자가 pane 에서 직접 입력. 하위 세션이 사람이 해야 하는 외부 동작(로그인·외부 자격증명·수동 단계)을 기다리면 `working` 이어도 blocked 와 똑같이 즉시 AskUserQuestion 으로 알린다. 예상되는 동작(브라우저 QA 로그인 등)은 위임할 때 사용자에게 미리 알린다.
 3. 분배 경로:
    - 같은 영역/파일/기능의 active·idle 세션 있음 → 그 세션에 이어 맡긴다 (agent: `SendMessage(to: <name>)`, tab: tab runner 4). 이력 유지.
    - 맥락이 쌓일 새 일 → 새 하위 세션 `m-<영역>-<번호>` (소문자 ASCII, 32자 이하 — herdr 이름 규칙. agent 는 general-purpose. Explore·Plan 은 재개 불가라 후속 대상엔 쓰지 않음).
@@ -46,7 +46,7 @@ disable-model-invocation: true
    BRIEF_END
    )" --wait --timeout <ms>
    ```
-5. 통보 후 `herdr agent get <name>`: `blocked` → `herdr agent read <name> --source recent-unwrapped --lines 80` 로 질문을 읽고 규칙 2. `idle`/`done` → 보고 파일을 읽는다. 없으면 `agent read` 로 확인하고 보고 파일 작성을 요청. `working`·timeout → `herdr agent wait <name> --timeout <ms>` 로 다시 대기 (프롬프트 재전송 금지). `unknown` → `agent read` 로 확인.
+5. 통보 후 `herdr agent get <name>`: `blocked` → `herdr agent read <name> --source visible` 로 질문을 읽고 규칙 2. `idle`/`done` → 보고 파일을 읽는다. 없으면 `agent read` 로 확인하고 보고 파일 작성을 요청. `working`·timeout → 먼저 `herdr agent read <name> --source visible` 로 화면을 본다. 로그인·인증·수동 단계 대기면 다시 대기하지 말고 규칙 2, 아니면 `herdr agent wait <name> --timeout <ms>` 로 다시 대기 (프롬프트 재전송 금지). `unknown` → `agent read` 로 확인.
 - `send-keys` 는 사용자가 고른 답만 (규칙 2). 오케스트레이터가 임의로 답하지 않는다.
 
 ## 브리프 템플릿
@@ -57,7 +57,7 @@ disable-model-invocation: true
 브랜치: maestro/<name>, 머지는 오케스트레이터 지시 후   ← tab + worktree 일 때만
 완료 기준: <검증 명령·기대 결과>
 mode: <ultracode → 규칙 7 문구 | normal>
-질문: 결정이 필요하면 추측하지 말고 BLOCKED 로 질문을 보고한다
+질문: 결정이나 사람이 직접 해야 하는 외부 동작(로그인·외부 자격증명·수동 단계)이 필요하면 추측·우회·장시간 폴링하지 말고 즉시 BLOCKED 로 보고한다
 보고: agent → 아래 형식으로 반환 / tab → 아래 형식을 <오케스트레이터 cwd 절대경로>/.maestro/reports/<name>.md (worktree 안이어도 이 경로) 에 쓰고 "보고 완료" 한 줄
 ```
 
