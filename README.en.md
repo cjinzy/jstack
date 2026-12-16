@@ -4,7 +4,7 @@
 
 A Claude Code plugin with 13 skills for planning, specs, project documentation (SoT), review and commits, plus 2 hooks and a usage statusline.
 
-> Version `7.1.1` · License MIT
+> Version `7.2.0` · License MIT
 
 ## Install
 
@@ -86,7 +86,7 @@ Installed by `claude-init`. Shows session info and Claude subscription usage on 
 ![statusline — usage values blurred](docs/images/statusline.png)
 
 - Line 1: directory, branch, model, effort, Claude Code version
-- Line 2: context use, cache-read tokens, 5-hour and 7-day usage with time to reset and pacing, per-model weekly limit, cache errors (`⚠` token · `⏳ RATE`)
+- Line 2: context bar `ctx ███░░┃░░░░ 63%` (left 5 cells = up to the autocompact window, orange `┃` = autocompact point, right 4 cells = beyond it to the window end; 9 cells + trailing `┃` when autocompact is the window end), cache-read tokens, 5-hour and 7-day usage with time to reset and pacing, per-model weekly limit, cache errors (`⚠` token · `⏳ RATE`)
 - Colors move from green to red in 10 steps as usage grows.
 - Hide the directory, branch or usage with `SHOW_DIRECTORY=0`, `SHOW_BRANCH=0`, `SHOW_USAGE=0` in `~/.claude/statusline-config.txt` (missing keys stay shown).
 - The `⏱` turn timer from earlier versions is gone. An old script already installed shows a frozen `⏱` until you rerun `jin init`.
