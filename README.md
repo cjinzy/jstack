@@ -4,7 +4,7 @@
 
 Claude Code 플러그인입니다. 계획, 스펙, 프로젝트 문서화(SoT), 리뷰, 커밋을 돕는 스킬 13개와 hook 2개, 사용량 statusline 을 담았습니다.
 
-> 버전 `7.1.1` · 라이선스 MIT
+> 버전 `7.2.0` · 라이선스 MIT
 
 ## 설치
 
@@ -86,7 +86,7 @@ claude plugin install jstack@jstack
 ![statusline — 사용량 수치는 블러 처리](docs/images/statusline.png)
 
 - 1줄: 디렉토리, 브랜치, 모델, effort, Claude Code 버전
-- 2줄: 컨텍스트 사용률, 캐시 읽기 토큰, 5시간·7일 사용률·리셋까지 남은 시간·속도, 모델별 주간 한도, 캐시 오류(`⚠` 토큰 · `⏳ RATE`)
+- 2줄: 컨텍스트 막대 `ctx ███░░┃░░░░ 63%` (왼쪽 5칸 = autocompact 창까지, 주황 `┃` = autocompact 지점, 오른쪽 4칸 = 그 너머 창 끝까지. autocompact 가 창 끝이면 9칸 + 끝 `┃`), 캐시 읽기 토큰, 5시간·7일 사용률·리셋까지 남은 시간·속도, 모델별 주간 한도, 캐시 오류(`⚠` 토큰 · `⏳ RATE`)
 - 사용률에 따라 녹색 → 빨강 10단계로 색이 바뀝니다.
 - 디렉토리·브랜치·사용량은 `~/.claude/statusline-config.txt` 에 `SHOW_DIRECTORY=0`·`SHOW_BRANCH=0`·`SHOW_USAGE=0` 으로 끕니다 (빠진 키는 표시).
 - 이전 버전의 `⏱` 턴 시간은 없앴습니다. 이미 설치한 옛 스크립트는 `jin init` 을 다시 실행할 때까지 멈춘 `⏱` 를 보입니다.

@@ -37,6 +37,7 @@ model_name=$(echo "$input" | jq -r '.model.display_name // empty' 2>/dev/null)
 app_version=$(echo "$input" | jq -r '.version // empty' 2>/dev/null)
 effort_level=$(echo "$input" | jq -r '.effort.level // empty' 2>/dev/null)
 context_used=$(echo "$input" | jq -r '.context_window.used_percentage // empty' 2>/dev/null)
+read -r ctx_total ctx_window <<< "$(echo "$input" | jq -r '[.context_window.total_input_tokens // 0, .context_window.context_window_size // 0] | @tsv' 2>/dev/null)"
 cache_read=$(echo "$input" | jq -r '.context_window.current_usage.cache_read_input_tokens // empty' 2>/dev/null)
 # 실시간 한도 (구독, 첫 API 응답부터): 사용률 % + 리셋 epoch 초. 없으면 타이머 캐시.
 rl_5h_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty' 2>/dev/null)
@@ -54,7 +55,25 @@ LIGHT_BLUE=$'\033[38;5;75m'
 AMBER=$'\033[38;5;214m'
 VIOLET=$'\033[38;5;141m'
 YELLOW=$'\033[38;5;220m'
+ORANGE=$'\033[38;5;208m'
 RESET=$'\033[0m'
+
+# ctx 막대: 0 → autocompact 창 → context_window_size, 비선형
+#   ctx ███░░┃░░░░ 63%
+#       └ 5 ┘│└ 4 ┘   왼쪽 = used_percentage, ┃ = autocompact, 오른쪽 = ac 초과분
+# 오른쪽 없음(ac = 창, 계산 불가) → 왼쪽 9 + 끝 ┃
+CTX_BAR_CELLS=10
+CTX_BAR_RIGHT=4
+BAR_FILL='█'
+BAR_EMPTY='░'
+BAR_MARK='┃'
+
+# glyph count → glyph × count
+repeat_glyph() {
+  local i out=""
+  for ((i = 0; i < ${2:-0}; i++)); do out="${out}$1"; done
+  printf '%s' "$out"
+}
 
 # 10-level gradient: dark green → deep red
 LEVEL_1=$'\033[38;5;22m'   # dark green
@@ -110,7 +129,19 @@ if [ -n "$context_used" ] && [ "$context_used" != "null" ] && [ "$context_used" 
   if [ "$ctx_int" -eq 0 ]; then
     context_text="${ctx_color}ctx: TBD${RESET}"
   else
-    context_text="${ctx_color}ctx: ${ctx_int}%${RESET}"
+    # used_percentage(2.1.336+) = total_input_tokens ÷ autocompact 창 → ac = total × 100 / used.
+    # used 는 정수 반올림(±0.5%)으로 오므로 창이 그 범위 안이면 ac = 창 → 오른쪽 없음.
+    # ponytail: ac 가 창에 가까우면(예 190K/200K) 낮은 % 에선 9 + ┃ 로 보이다 전환. payload 에 ac 필드가 생기면 그걸 쓴다.
+    read -r left_n left_fill right_n right_fill <<< "$(awk -v u="$context_used" -v t="${ctx_total:-0}" -v w="${ctx_window:-0}" \
+      -v n="$CTX_BAR_CELLS" -v r="$CTX_BAR_RIGHT" 'BEGIN {
+      if (!(t > 0 && t * 200 < w * (2 * u - 1))) r = 0
+      l = n - 1 - r
+      lf = int(u * l / 100 + 0.5); if (lf > l) lf = l
+      rf = 0
+      if (r) { ac = t * 100 / u; rf = int((t - ac) / (w - ac) * r + 0.5); if (rf < 0) rf = 0; if (rf > r) rf = r }
+      print l, lf, r, rf
+    }')"
+    context_text="${ctx_color}ctx $(repeat_glyph "$BAR_FILL" "$left_fill")${GRAY}$(repeat_glyph "$BAR_EMPTY" $((left_n - left_fill)))${ORANGE}${BAR_MARK}${ctx_color}$(repeat_glyph "$BAR_FILL" "$right_fill")${GRAY}$(repeat_glyph "$BAR_EMPTY" $((right_n - right_fill))) ${ctx_color}${ctx_int}%${RESET}"
   fi
 fi
 
