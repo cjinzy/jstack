@@ -31,13 +31,15 @@ DEFAULT_INTERVAL_MIN = 5
 # hooks.json timeout(10s) 안에 끝나야 hook 이 강제 종료되지 않는다
 GIT_PULL_TIMEOUT_SEC = 8
 # 구버전(≤3.x) sync_repo 가 ~/.claude/skills 에 복사한 스킬 중 plugin 과 이름이 겹치거나
-# (사용자 스킬이 plugin 스킬을 가림) 제거된 것. 다른 legacy 이름(py-standard 등)은
+# (사용자 스킬이 plugin 스킬을 가림) 제거된 것, 또는 팀 표준과 충돌하는 것
+# (py-standard: Python 3.12 기준 ↔ backend-spec 3.14). 다른 legacy 이름(jin-chub 등)은
 # 충돌이 없어 사용자 판단에 맡긴다.
 LEGACY_SKILLS = {
     "jin-claude-init",
     "jin-commit",
     "jin-interview",
     "manage-skills",
+    "py-standard",
     "verify-implementation",
 }
 SETTINGS_FILE = Path(".claude/settings.json")
