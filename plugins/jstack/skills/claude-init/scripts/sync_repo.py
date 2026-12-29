@@ -214,10 +214,19 @@ def _install_with_pip(repo_dir: Path, venv_dir: Path) -> bool:
     else:
         print(f"[sync_repo] 기존 venv 재사용: {venv_dir}")
 
-    pip_path = str(venv_dir / "bin" / "pip")
+    python = str(venv_dir / "bin" / "python")
+    if not (venv_dir / "bin" / "pip").exists():  # uv 가 만든 venv 에는 pip 가 없다
+        print("[sync_repo] venv 에 pip 설치 (ensurepip)")
+        result = subprocess.run(
+            [python, "-m", "ensurepip"], capture_output=True, text=True, timeout=120
+        )
+        if result.returncode != 0:
+            print(f"[sync_repo] ensurepip 실패: {result.stderr}")
+            return False
+
     print("[sync_repo] pip install 실행")
     result = subprocess.run(
-        [pip_path, "install", "-e", str(repo_dir)],
+        [python, "-m", "pip", "install", "-e", str(repo_dir)],
         capture_output=True,
         text=True,
         timeout=300,
@@ -246,6 +255,21 @@ def _is_current(python: str) -> bool:
     return version is not None and version >= VENV_PYTHON
 
 
+def venv_is_current(venv_dir: Path) -> bool:
+    """venv 의 python 이 실행되고 VENV_PYTHON 이상인지 확인한다. preflight.check_venv 도 사용."""
+    return _is_current(str(venv_dir / "bin" / "python"))
+
+
+def _try_install(install: Callable[[], bool]) -> bool:
+    """install 의 타임아웃·실행 불가를 설치 실패(False)로 바꾼다. 뒤의 타이머 설치는 계속된다."""
+    try:
+        return install()
+    except (OSError, subprocess.TimeoutExpired):
+        print("[sync_repo] venv 설치 명령 실행 실패")
+        traceback.print_exc()
+        return False
+
+
 def _restore(backup: Path, venv_dir: Path) -> None:
     """미완성 venv 를 지우고, 백업이 있으면 원래 경로로 되돌린다."""
     shutil.rmtree(venv_dir, ignore_errors=True)
@@ -270,8 +294,8 @@ def _install_or_restore(venv_dir: Path, install: Callable[[], bool]) -> bool:
     Returns:
         설치 성공 여부.
     """
-    if _is_current(str(venv_dir / "bin" / "python")):
-        return install()
+    if venv_is_current(venv_dir):
+        return _try_install(install)
 
     backup = _backup_dir(venv_dir)
     if venv_dir.exists():
@@ -279,8 +303,8 @@ def _install_or_restore(venv_dir: Path, install: Callable[[], bool]) -> bool:
         venv_dir.rename(backup)
     ok = False
     try:
-        ok = install()
-    finally:  # 타임아웃·Ctrl-C 에도 되돌린다
+        ok = _try_install(install)
+    finally:  # Ctrl-C 에도 되돌린다
         if ok:
             shutil.rmtree(backup, ignore_errors=True)
         else:
@@ -299,7 +323,7 @@ def _recover_interrupted(venv_dir: Path) -> None:
     if not backup.exists():
         return
     installed = (venv_dir / "bin" / "fetch-claude-usage").exists()
-    if installed and _is_current(str(venv_dir / "bin" / "python")):
+    if installed and venv_is_current(venv_dir):
         shutil.rmtree(backup, ignore_errors=True)
     else:
         _restore(backup, venv_dir)
@@ -336,7 +360,7 @@ def ensure_venv(repo_dir: Path, venv_dir: Path | None = None) -> bool:
         print("[sync_repo] uv 설치 실패, pip fallback 시도")
 
     # pip 경로는 시스템 python3 로 venv 를 만든다. 낮으면 기존 venv 를 건드리지 않고 멈춘다.
-    if not _is_current(str(venv_dir / "bin" / "python")) and not _is_current("python3"):
+    if not venv_is_current(venv_dir) and not _is_current("python3"):
         found = ".".join(map(str, _python_version("python3") or ())) or "없음"
         print(
             f"[sync_repo] Python {VENV_PYTHON_TEXT} 이상 필요 (시스템 python3: {found}). "
