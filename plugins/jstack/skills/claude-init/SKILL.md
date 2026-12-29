@@ -7,7 +7,7 @@ description: 팀원 Claude Code 환경을 한 번에 초기화한다 — marketp
 
 새 머신(또는 재설정)에서 팀 공통 플러그인·설정·statusline 을 구성한다.
 
-**전제 조건**: `git`, `python3`, `claude` CLI, `jq`(statusline), `uv`(없으면 `pip` fallback).
+**전제 조건**: `git`, `python3`, `claude` CLI, `jq`(statusline), `uv`(없으면 `pip` fallback — 시스템 `python3` 가 3.14 이상이어야 함).
 
 **스크립트 규칙**: `${CLAUDE_SKILL_DIR}/scripts/*.py` 는 **실행**한다 (읽지 않는다). 각 Step 에 출력이 적혀 있다.
 
@@ -17,10 +17,10 @@ description: 팀원 Claude Code 환경을 한 번에 초기화한다 — marketp
 python3 "${CLAUDE_SKILL_DIR}/scripts/preflight.py"
 ```
 
-출력: 항목별(marketplaces, plugins, statusline, claude_md, settings, venv, timer, hooks) 설치 상태 JSON + `optional_plugins`(선택 플러그인 설명·현재 선택) + `recommendation`. plugins·marketplaces 는 필수 + 저장된 선택 기준. statusline·claude_md(`CLAUDE.md`·보조 문서)는 marketplace clone 사본과 내용이 다르면 낡음 → Step 3. settings 는 Step 4 `덮어씀` 키의 값과 옛 `statusLine.refreshInterval: 1` 만 본다 (`없을 때만` 키는 안 봄).
+출력: 항목별(marketplaces, plugins, statusline, claude_md, settings, venv, timer, hooks) 설치 상태 JSON + `optional_plugins`(선택 플러그인 설명·현재 선택) + `recommendation`. plugins·marketplaces 는 필수 + 저장된 선택 기준. statusline·claude_md(`CLAUDE.md`·보조 문서)는 marketplace clone 사본과 내용이 다르면 낡음 → Step 3. venv 는 Python 3.14 이상으로 실행될 때만 `true`, `false` → Step 3. settings 는 Step 4 `덮어씀` 키의 값과 옛 `statusLine.refreshInterval: 1` 만 본다 (`없을 때만` 키는 안 봄).
 
 - `"full"` → 모든 Step 실행
-- `"partial"` → `missing` 항목에 해당하는 Step 만 실행
+- `"partial"` → 미설치·낡음(`false`, `missing`, `ok` < `total`) 항목에 해당하는 Step 만 실행
 - `"none"` → 사용자에게 재실행 / 플러그인 선택만 변경 / 충돌 audit 만 / 종료 중 고르게 한다. 선택만 변경 → Step 1(동의·snapshot·선택 플러그인 질문) + Step 2 + Step 4 + Step 6 실행. 충돌 audit 만 → Step 5 의 3번만 실행
 
 ## Step 1 — 사용자 확인 (필수)
@@ -69,7 +69,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/sync_repo.py" "$INTERVAL"
 - pull 실패 시 기존 clone 을 `.jin-claude-repo_backup_<YYYYMMDD>` 로 옮기고(경고 출력) 다시 clone
 - 구버전 플러그인 캐시(`~/.claude/plugins/cache/jstack/jstack/`) 정리
 - statusline, `CLAUDE.md`, 보조 문서를 `~/.claude/` 에 복사 (변경 시 백업)
-- `~/.claude/.venv/` 생성 후 저장소 패키지 설치 (statusline 용 `fetch-claude-usage`)
+- `~/.claude/.venv/` 를 Python 3.14 로 생성 후 저장소 패키지 설치 (statusline 용 `fetch-claude-usage`). 3.14 미만이거나 깨진 venv 는 다시 만들고, 실패하면 기존 venv 를 복원
 - 사용량 타이머 설치 (macOS launchd / Linux systemd). 주기는 `~/.claude/.jin-claude-usage-interval` 에 저장 (SessionStart hook 재등록용)
 
 출력: 단계별 `[sync_repo]` 로그. clone 실패는 오류 메시지와 exit 1. venv 설치 실패는 `venv 패키지 설치: 건너뜀`, timer 설치 실패·타임아웃은 로그만 남기고 계속한다(exit 0) — 출력에서 찾아 사용자에게 알린다. 그 밖의 예외는 traceback 과 exit 1.

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import traceback
 from pathlib import Path
+from typing import Callable
 
 from report_changes import backup_path, text_diff, track_write
 
@@ -20,6 +21,9 @@ REPO_URL = "https://github.com/cjinzy/jstack.git"
 REPO_DIR = Path.home() / ".claude" / ".jin-claude-repo"
 CLAUDE_DIR = Path.home() / ".claude"
 VENV_DIR = Path.home() / ".claude" / ".venv"
+# pyproject.toml requires-python 하한과 같아야 한다. 낮으면 패키지 설치가 거부된다.
+VENV_PYTHON = (3, 14)
+VENV_PYTHON_TEXT = ".".join(map(str, VENV_PYTHON))
 CACHE_BASE = Path.home() / ".claude" / "plugins" / "cache" / "jstack" / "jstack"
 # 고른 수집 주기(분, 정수). SessionStart hook(session_init.py INTERVAL_FILE)이 재등록 때 읽는다.
 INTERVAL_FILE = CLAUDE_DIR / ".jin-claude-usage-interval"
@@ -157,7 +161,7 @@ def _install_with_uv(uv_path: str, repo_dir: Path, venv_dir: Path) -> bool:
     if not venv_dir.exists():
         print(f"[sync_repo] uv venv 생성: {venv_dir}")
         result = subprocess.run(
-            [uv_path, "venv", str(venv_dir), "--python", "3.12"],
+            [uv_path, "venv", str(venv_dir), "--python", VENV_PYTHON_TEXT],
             capture_output=True,
             text=True,
             timeout=120,
@@ -210,10 +214,19 @@ def _install_with_pip(repo_dir: Path, venv_dir: Path) -> bool:
     else:
         print(f"[sync_repo] 기존 venv 재사용: {venv_dir}")
 
-    pip_path = str(venv_dir / "bin" / "pip")
+    python = str(venv_dir / "bin" / "python")
+    if not (venv_dir / "bin" / "pip").exists():  # uv 가 만든 venv 에는 pip 가 없다
+        print("[sync_repo] venv 에 pip 설치 (ensurepip)")
+        result = subprocess.run(
+            [python, "-m", "ensurepip"], capture_output=True, text=True, timeout=120
+        )
+        if result.returncode != 0:
+            print(f"[sync_repo] ensurepip 실패: {result.stderr}")
+            return False
+
     print("[sync_repo] pip install 실행")
     result = subprocess.run(
-        [pip_path, "install", "-e", str(repo_dir)],
+        [python, "-m", "pip", "install", "-e", str(repo_dir)],
         capture_output=True,
         text=True,
         timeout=300,
@@ -226,18 +239,109 @@ def _install_with_pip(repo_dir: Path, venv_dir: Path) -> bool:
     return True
 
 
+def _python_version(python: str) -> tuple[int, ...] | None:
+    """python 실행 파일의 (major, minor). 없거나 깨져 실행되지 않으면 None."""
+    code = "import sys; print('%d.%d' % sys.version_info[:2])"
+    try:
+        result = subprocess.run([python, "-c", code], capture_output=True, text=True, timeout=10)
+        return tuple(int(n) for n in result.stdout.strip().split(".")) if result.stdout else None
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return None
+
+
+def _is_current(python: str) -> bool:
+    """python 이 VENV_PYTHON 이상인지 확인한다."""
+    version = _python_version(python)
+    return version is not None and version >= VENV_PYTHON
+
+
+def venv_is_current(venv_dir: Path) -> bool:
+    """venv 의 python 이 실행되고 VENV_PYTHON 이상인지 확인한다. preflight.check_venv 도 사용."""
+    return _is_current(str(venv_dir / "bin" / "python"))
+
+
+def _try_install(install: Callable[[], bool]) -> bool:
+    """install 의 타임아웃·실행 불가를 설치 실패(False)로 바꾼다. 뒤의 타이머 설치는 계속된다."""
+    try:
+        return install()
+    except (OSError, subprocess.TimeoutExpired):
+        print("[sync_repo] venv 설치 명령 실행 실패")
+        traceback.print_exc()
+        return False
+
+
+def _restore(backup: Path, venv_dir: Path) -> None:
+    """미완성 venv 를 지우고, 백업이 있으면 원래 경로로 되돌린다."""
+    shutil.rmtree(venv_dir, ignore_errors=True)
+    if backup.exists():
+        backup.rename(venv_dir)
+        print(f"[sync_repo] 기존 venv 복원: {venv_dir}")
+
+
+def _install_or_restore(venv_dir: Path, install: Callable[[], bool]) -> bool:
+    """install 을 실행한다. venv 를 새로 만들다 실패하면 기존 venv 를 되돌린다.
+
+    venv 의 bin 스크립트에는 절대경로가 박혀 있어 다른 곳에서 만들어 옮기면 깨진다.
+    그래서 새 venv 를 옮기지 않고, 기존 venv 를 잠시 비켜 둔다.
+
+        .venv → .venv.old ─ .venv 에 새로 설치 ┬ 성공: .venv.old 삭제
+                                               └ 실패: .venv.old → .venv
+
+    Args:
+        venv_dir: 가상환경 디렉토리.
+        install: venv 생성(없을 때)과 패키지 설치를 하고 성공 여부를 반환하는 함수.
+
+    Returns:
+        설치 성공 여부.
+    """
+    if venv_is_current(venv_dir):
+        return _try_install(install)
+
+    backup = _backup_dir(venv_dir)
+    if venv_dir.exists():
+        print(f"[sync_repo] venv 재생성 (Python {VENV_PYTHON_TEXT} 미만 또는 손상): {venv_dir}")
+        venv_dir.rename(backup)
+    ok = False
+    try:
+        ok = _try_install(install)
+    finally:  # Ctrl-C 에도 되돌린다
+        if ok:
+            shutil.rmtree(backup, ignore_errors=True)
+        else:
+            _restore(backup, venv_dir)
+    return ok
+
+
+def _backup_dir(venv_dir: Path) -> Path:
+    """재생성 동안 기존 venv 를 두는 경로."""
+    return venv_dir.with_name(f"{venv_dir.name}.old")
+
+
+def _recover_interrupted(venv_dir: Path) -> None:
+    """지난 실행이 재생성 도중 강제 종료돼 남긴 백업을 정리한다."""
+    backup = _backup_dir(venv_dir)
+    if not backup.exists():
+        return
+    installed = (venv_dir / "bin" / "fetch-claude-usage").exists()
+    if installed and venv_is_current(venv_dir):
+        shutil.rmtree(backup, ignore_errors=True)
+    else:
+        _restore(backup, venv_dir)
+
+
 def ensure_venv(repo_dir: Path, venv_dir: Path | None = None) -> bool:
     """가상환경을 생성하고 패키지를 설치한다.
 
     pyproject.toml이 존재할 때만 실행한다. uv를 우선 사용하고,
-    없으면 pip로 fallback한다.
+    없으면 pip로 fallback한다. VENV_PYTHON 미만이거나 깨진 venv 는 다시 만들고,
+    실패하면 기존 venv 를 그대로 남긴다.
 
     Args:
         repo_dir: pyproject.toml이 있는 저장소 디렉토리.
         venv_dir: 가상환경 디렉토리. None이면 VENV_DIR 사용.
 
     Returns:
-        설치 성공 여부 (pyproject.toml 미존재 시 False).
+        설치 성공 여부 (pyproject.toml 미존재, 쓸 수 있는 Python 없음이면 False).
     """
     if venv_dir is None:
         venv_dir = VENV_DIR
@@ -247,14 +351,23 @@ def ensure_venv(repo_dir: Path, venv_dir: Path | None = None) -> bool:
         print(f"[sync_repo] pyproject.toml 없음, venv 생성 건너뜀: {pyproject}")
         return False
 
+    _recover_interrupted(venv_dir)
     uv_path = find_uv()
     if uv_path:
         print(f"[sync_repo] uv 발견: {uv_path}")
-        if _install_with_uv(uv_path, repo_dir, venv_dir):
+        if _install_or_restore(venv_dir, lambda: _install_with_uv(uv_path, repo_dir, venv_dir)):
             return True
         print("[sync_repo] uv 설치 실패, pip fallback 시도")
 
-    return _install_with_pip(repo_dir, venv_dir)
+    # pip 경로는 시스템 python3 로 venv 를 만든다. 낮으면 기존 venv 를 건드리지 않고 멈춘다.
+    if not venv_is_current(venv_dir) and not _is_current("python3"):
+        found = ".".join(map(str, _python_version("python3") or ())) or "없음"
+        print(
+            f"[sync_repo] Python {VENV_PYTHON_TEXT} 이상 필요 (시스템 python3: {found}). "
+            "uv 또는 새 Python 을 설치한 뒤 다시 실행하세요."
+        )
+        return False
+    return _install_or_restore(venv_dir, lambda: _install_with_pip(repo_dir, venv_dir))
 
 
 def cached_versions(base: Path) -> list[Path]:

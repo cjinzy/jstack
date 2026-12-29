@@ -15,7 +15,11 @@ import traceback
 from pathlib import Path
 
 from merge_settings import LEGACY_REFRESH_INTERVAL_SEC, REQUIRED_SETTINGS  # 설정 단일 출처
-from sync_repo import SYNC_FILES, cached_versions  # Step 3 동기화 대상·캐시 버전 정렬 단일 출처
+from sync_repo import (  # Step 3 동기화 대상·캐시 버전 정렬·venv 최소 버전 단일 출처
+    SYNC_FILES,
+    cached_versions,
+    venv_is_current,
+)
 
 CLAUDE_DIR = Path.home() / ".claude"
 SETTINGS_PATH = CLAUDE_DIR / "settings.json"
@@ -187,12 +191,14 @@ def check_settings(settings: dict) -> dict:
 
 
 def check_venv() -> bool:
-    """~/.claude/.venv/bin/python 존재 여부를 확인한다.
+    """~/.claude/.venv 의 python 이 실행되고 최소 버전 이상인지 확인한다.
+
+    존재만 보면 낡은 venv 가 Step 3(sync_repo) 의 재생성을 계속 건너뛰게 한다.
 
     Returns:
-        존재하면 True.
+        쓸 수 있으면 True.
     """
-    return (CLAUDE_DIR / ".venv" / "bin" / "python").exists()
+    return venv_is_current(CLAUDE_DIR / ".venv")
 
 
 def check_timer() -> bool:
