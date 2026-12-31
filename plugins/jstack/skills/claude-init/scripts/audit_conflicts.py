@@ -76,6 +76,7 @@ KNOWN_CONFLICTS: list[dict] = [
         "plugins": [
             "superpowers@claude-plugins-official",
             "pstack@pstack-claude",
+            "pstack@cursor-plugins",
             "agent-skills@addy-agent-skills",
         ],
         "min_plugins": 2,
