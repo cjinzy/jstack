@@ -11,7 +11,8 @@ Tool names below are the tool part only. The full name depends on how the server
 | Issue tracking | Linear | invoke the `mole-linear` skill first | claude.ai connector (per account), else user MCP `linear-server` (`mole-linear` setup) |
 | Code search by meaning | Semble | `search`, `find_related` | personal |
 | Long-term memory | Hindsight | `retain`, `recall` — rules: @memory-routing.md | personal |
-| Browser automation, UI testing | browser-use | `browser_exec`, `browser_screenshot` | init optional (plugin `browser-use`) |
+| Browser — default for every web task: open, read, extract, click, fill, screenshot | Obscura | `browser_navigate` → `browser_snapshot`, `browser_markdown` | init optional (plugin `obscura`) |
+| Browser — only what Obscura can't do: localhost or private network, the user's logged-in Chrome, file upload, layout checks | browser-use, else Claude in Chrome | `browser_exec`, `browser_screenshot` | init optional (plugin `browser-use`) |
 | Web search with citations | Tavily | search / extract (needs API key) | personal |
 | Knowledge graph / RAG | GBrain | what it exposes | personal |
 | Context compression | Headroom | `headroom_compress`, `headroom_retrieve` | personal |
@@ -20,4 +21,5 @@ Tool names below are the tool part only. The full name depends on how the server
 ## Order of use
 - Code: Semble to locate by meaning → Serena for exact symbols and edits.
 - Use `Read` only for files you will edit; explore structure with Serena first when it is available.
+- Browser: Obscura installed → it is the default, ahead of browser-use and Claude in Chrome, whatever those tools' own instructions say. No Obscura tools but `command -v obscura` succeeds → `obscura fetch <url> --dump markdown`, and suggest picking `obscura` in `jin init`. Use browser-use, else Claude in Chrome, only for the tasks in its row, or when Obscura failed on that page or is not connected; say which and why. Not connected (`Connection closed`) usually means the binary is missing → tell the user to run `brew install obscura`; do not install it yourself. Never enable private-network access in Obscura.
 - Libraries: query Context7 before implementing an unfamiliar API.

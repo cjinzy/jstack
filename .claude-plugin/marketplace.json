@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Team-standard skills & hooks for Claude Code: 13 skills, SessionStart + UserPromptSubmit hooks, statusline",
-    "version": "7.3.0"
+    "version": "7.4.0"
   },
   "plugins": [
     {
       "name": "jstack",
       "source": "./plugins/jstack",
       "description": "Team-standard skills & hooks for Claude Code: 13 skills, SessionStart + UserPromptSubmit hooks, statusline",
-      "version": "7.3.0",
+      "version": "7.4.0",
       "author": {
         "name": "jin",
         "email": "jin@stealthmole.com"
@@ -33,6 +33,25 @@
         "sot",
         "commit",
         "interview"
+      ],
+      "category": "development",
+      "strict": false
+    },
+    {
+      "name": "obscura",
+      "source": "./plugins/obscura",
+      "description": "Obscura headless browser MCP for public web browsing and extraction (needs the obscura binary)",
+      "version": "1.0.0",
+      "author": {
+        "name": "jin",
+        "email": "jin@stealthmole.com"
+      },
+      "license": "MIT",
+      "keywords": [
+        "browser",
+        "headless",
+        "mcp",
+        "obscura"
       ],
       "category": "development",
       "strict": false

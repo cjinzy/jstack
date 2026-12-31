@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "obscura": {
+      "command": "bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/obscura-mcp.sh",
+        "${CLAUDE_PLUGIN_DATA}/fonts"
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@
 
 A Claude Code plugin with 13 skills for planning, specs, project documentation (SoT), review and commits, plus 2 hooks and a usage statusline.
 
-> Version `7.3.0` · License MIT
+> Version `7.4.0` · License MIT
 
 ## Install
 
@@ -70,6 +70,17 @@ Keys written to `settings.json`:
 
 `enableAllProjectMcpServers` and `skipDangerousModePermissionPrompt` connect project `.mcp.json` servers without approval and skip the bypass-permissions mode warning. Set them to `false` to opt out — init keeps your value.
 
+## Browser
+
+The optional `obscura` plugin adds the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser over MCP. Install the binary yourself: `brew install obscura` or a [release](https://github.com/h4ckf0r0day/obscura/releases). Routing rules live in `.claude/mcp-servers.md`.
+
+| Task | Tool |
+|---|---|
+| Default (every web task) | Obscura — preselected by `jin init` when installed |
+| Only what Obscura can't do (localhost, logged-in Chrome, file upload, layout checks), or when it is missing/failing | browser-use, else Claude in Chrome |
+
+Private-network access, stealth and cookie storage stay off. Korean screenshots work on macOS only (copies the 55 MB system font into the plugin data folder).
+
 ## Hooks
 
 Always active once the plugin is installed.
@@ -114,6 +125,7 @@ plugins/jstack/
   skills/<skill>/SKILL.md         skills (with scripts/, templates/)
   hooks/                          SessionStart and UserPromptSubmit hooks
   scripts/                        statusline, timer installer
+plugins/obscura/                  Obscura MCP plugin (optional)
 src/jin_claude/                   fetch-claude-usage (usage CLI)
 docs/skills.en.md                 how each skill works
 ```

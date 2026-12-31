@@ -4,7 +4,7 @@
 
 Claude Code 플러그인입니다. 계획, 스펙, 프로젝트 문서화(SoT), 리뷰, 커밋을 돕는 스킬 13개와 hook 2개, 사용량 statusline 을 담았습니다.
 
-> 버전 `7.3.0` · 라이선스 MIT
+> 버전 `7.4.0` · 라이선스 MIT
 
 ## 설치
 
@@ -70,6 +70,17 @@ claude plugin install jstack@jstack
 
 `enableAllProjectMcpServers`·`skipDangerousModePermissionPrompt` 는 프로젝트 `.mcp.json` 서버를 승인 없이 연결하고 bypass 권한 모드 경고를 건너뜁니다. 원치 않으면 `false` 로 두세요 — init 이 유지합니다.
 
+## 브라우저
+
+선택 플러그인 `obscura` 는 [Obscura](https://github.com/h4ckf0r0day/obscura) headless 브라우저를 MCP 로 연결합니다. 바이너리는 직접 설치하세요: `brew install obscura` 또는 [릴리스](https://github.com/h4ckf0r0day/obscura/releases). 규칙은 `.claude/mcp-servers.md` 에 있습니다.
+
+| 작업 | 도구 |
+|---|---|
+| 기본 (모든 웹 작업) | Obscura — 설치돼 있으면 `jin init` 이 기본 선택 |
+| Obscura 가 못 하는 일만 (localhost·로그인된 Chrome·파일 업로드·레이아웃 검증), 없거나 실패할 때 | browser-use, 없으면 Claude in Chrome |
+
+사설망 접근·stealth·쿠키 저장은 켜지 않습니다. 한글 스크린샷은 macOS 만 지원합니다 (시스템 폰트 55MB 를 플러그인 데이터 폴더에 복사).
+
 ## Hooks
 
 플러그인을 설치하면 항상 동작합니다.
@@ -114,6 +125,7 @@ plugins/jstack/
   skills/<스킬>/SKILL.md          스킬 (scripts/·templates/ 포함)
   hooks/                          SessionStart·UserPromptSubmit hook
   scripts/                        statusline, 타이머 설치
+plugins/obscura/                  Obscura MCP 플러그인 (선택)
 src/jin_claude/                   fetch-claude-usage (사용량 CLI)
 docs/skills.md                    스킬별 동작 설명
 ```
