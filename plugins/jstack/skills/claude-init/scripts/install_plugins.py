@@ -1,4 +1,4 @@
-"""Step 2: 빠진 marketplace·plugin 만 설치하고, 빠진 바이너리는 설치법만 안내한다.
+"""Step 2: 빠진 marketplace·plugin 만 설치하고, 바이너리는 유무에 맞게 안내만 한다.
 
 `claude plugin` CLI 는 settings.json 을 통째로 다시 쓰면서
   - hook group 의 비표준 키(gstack 의 `_gstack_source` 등)를 버리고,
@@ -24,12 +24,13 @@ from preflight import (
     EXPECTED_MARKETPLACES,
     MCP_HINTS,
     OPTIONAL_PLUGINS,
+    PLUGIN_BINARIES,
     SELECTION_FILE,
     SETTINGS_PATH,
+    check_binaries,
     check_marketplaces,
     check_plugins,
     marketplaces_for,
-    missing_binaries,
     selected_plugins,
 )
 
@@ -130,6 +131,21 @@ def install(settings_path: Path = SETTINGS_PATH, select: list[str] | None = None
     return failures
 
 
+def guide_binaries(plugins: list[str]) -> None:
+    """바이너리 유무·플러그인 선택에 맞는 안내를 출력한다. 설치는 하지 않는다."""
+    status = check_binaries(plugins)
+    for plugin, binary in PLUGIN_BINARIES.items():
+        if binary in status["missing"]:
+            message = f"바이너리 없음 — {MCP_HINTS[plugin]}"
+        elif binary not in status["installed"]:
+            continue
+        elif plugin in plugins:
+            message = f"설치돼 있음 — 공개 웹은 {binary} 사용"
+        else:
+            message = f"설치돼 있음 — 사용하려면 jin init 선택 플러그인에서 {plugin} 를 고르세요"
+        print(f"[install_plugins] {binary} {message}")
+
+
 def main() -> None:
     """`--select a@m,b@m` (빈 값 = 선택 없음) 로 선택 저장 후 설치. 생략 시 저장된 선택."""
     parser = argparse.ArgumentParser()
@@ -140,8 +156,7 @@ def main() -> None:
     select = None if args.select is None else [p for p in args.select.split(",") if p]
     try:
         failures = install(select=select)
-        for plugin, binary in missing_binaries(selected_plugins()).items():
-            print(f"[install_plugins] {binary} 바이너리 없음 — {MCP_HINTS[plugin]}")
+        guide_binaries(selected_plugins())
         sys.exit(1 if failures else 0)
     except Exception:
         traceback.print_exc()

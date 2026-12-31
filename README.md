@@ -76,7 +76,7 @@ claude plugin install jstack@jstack
 
 | 작업 | 도구 |
 |---|---|
-| 공개 웹 탐색·추출 | Obscura 우선 |
+| 공개 웹 탐색·추출 | Obscura 가 설치돼 있으면 우선 (`jin init` 이 감지해 안내) |
 | localhost·로그인·시각 검증·파일 업로드, Obscura 가 없거나 실패할 때 | browser-use, 없으면 Claude in Chrome |
 
 사설망 접근·stealth·쿠키 저장은 켜지 않습니다. 한글 스크린샷은 macOS 만 지원합니다 (시스템 폰트 55MB 를 플러그인 데이터 폴더에 복사).

@@ -104,9 +104,11 @@ MCP_HINTS = {
 MCP_DEFAULT_HINT = "`claude mcp list` 로 오류 확인 후 plugin 재설치"
 
 
-def missing_binaries(plugins: list[str]) -> dict[str, str]:
-    """플러그인 → PATH 에 없는 바이너리."""
-    return {p: b for p, b in PLUGIN_BINARIES.items() if p in plugins and shutil.which(b) is None}
+def check_binaries(plugins: list[str]) -> dict:
+    """PLUGIN_BINARIES 설치 상태. installed 는 선택과 무관, missing 은 고른 플러그인 것만."""
+    installed = [b for b in PLUGIN_BINARIES.values() if shutil.which(b)]
+    missing = [b for p, b in PLUGIN_BINARIES.items() if p in plugins and b not in installed]
+    return {"installed": installed, "missing": missing}
 
 
 def _load_settings() -> dict:
@@ -385,7 +387,7 @@ def run_preflight() -> dict:
     report["marketplaces"] = check_marketplaces(settings, marketplaces_for(plugins))
     report["plugins"] = check_plugins(settings, plugins)
     # 정보 — init 이 설치하지 않으므로 recommendation 에 넣지 않는다.
-    report["binaries"] = {"missing": list(missing_binaries(plugins).values())}
+    report["binaries"] = check_binaries(plugins)
     # Step 1 플러그인 선택 질문 재료. selected = 저장된 선택(없으면 전부) → 질문 기본값.
     report["optional_plugins"] = {
         p: {"description": d, "selected": p in plugins} for p, d in OPTIONAL_PLUGINS.items()

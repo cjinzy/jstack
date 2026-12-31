@@ -17,7 +17,7 @@ description: 팀원 Claude Code 환경을 한 번에 초기화한다 — marketp
 python3 "${CLAUDE_SKILL_DIR}/scripts/preflight.py"
 ```
 
-출력: 항목별(marketplaces, plugins, binaries, statusline, claude_md, settings, venv, timer, hooks) 설치 상태 JSON + `optional_plugins`(선택 플러그인 설명·현재 선택) + `recommendation`. plugins·marketplaces 는 필수 + 저장된 선택 기준. binaries.missing 은 선택한 플러그인이 쓰는데 PATH 에 없는 바이너리 (정보, `recommendation` 에 영향 없음) → 설치법만 안내한다. statusline·claude_md(`CLAUDE.md`·보조 문서)는 marketplace clone 사본과 내용이 다르면 낡음 → Step 3. venv 는 Python 3.14 이상으로 실행될 때만 `true`, `false` → Step 3. settings 는 Step 4 `덮어씀` 키의 값과 옛 `statusLine.refreshInterval: 1` 만 본다 (`없을 때만` 키는 안 봄).
+출력: 항목별(marketplaces, plugins, binaries, statusline, claude_md, settings, venv, timer, hooks) 설치 상태 JSON + `optional_plugins`(선택 플러그인 설명·현재 선택) + `recommendation`. plugins·marketplaces 는 필수 + 저장된 선택 기준. binaries.installed 는 이미 설치된 바이너리 — `obscura` 가 있는데 `optional_plugins` 에서 선택돼 있지 않으면 `recommendation` 과 무관하게 "공개 웹은 Obscura 사용" 을 권하고 플러그인 선택 변경을 안내한다. binaries.missing 은 선택한 플러그인이 쓰는데 PATH 에 없는 바이너리 (정보, `recommendation` 에 영향 없음) → 설치법만 안내한다. statusline·claude_md(`CLAUDE.md`·보조 문서)는 marketplace clone 사본과 내용이 다르면 낡음 → Step 3. venv 는 Python 3.14 이상으로 실행될 때만 `true`, `false` → Step 3. settings 는 Step 4 `덮어씀` 키의 값과 옛 `statusLine.refreshInterval: 1` 만 본다 (`없을 때만` 키는 안 봄).
 
 - `"full"` → 모든 Step 실행
 - `"partial"` → 미설치·낡음(`false`, `missing`, `ok` < `total`) 항목에 해당하는 Step 만 실행
@@ -42,7 +42,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/report_changes.py" --snapshot ~/.claude/set
 
 같은 질문에서 사용량 수집 주기도 받는다: 1분 / 3분 / **5분(권장)** / 10분 → `INTERVAL` (기본 5).
 
-이어서 **선택 플러그인**을 묻는다 (별도 AskUserQuestion). Step 0 출력의 `optional_plugins` 를 4개씩 나눠 multiSelect 질문으로 만든다 (질문당 option 최대 4개). 각 option 은 label = plugin 이름(`@` 앞), description = `description`. `selected: true` 인 항목을 기본 추천으로 표시한다. 필수(`context-mode`, `serena`, `i-have-adhd`)는 묻지 않고 항상 설치한다고 알린다. `obscura` 는 MCP 연결만 하고 바이너리는 사용자가 직접 설치해야 한다고 알린다 (`brew install obscura`). 고른 ID 를 쉼표로 이어 `SELECT` 로 둔다 (아무것도 안 고르면 빈 문자열).
+이어서 **선택 플러그인**을 묻는다 (별도 AskUserQuestion). Step 0 출력의 `optional_plugins` 를 4개씩 나눠 multiSelect 질문으로 만든다 (질문당 option 최대 4개). 각 option 은 label = plugin 이름(`@` 앞), description = `description`. `selected: true` 인 항목을 기본 추천으로 표시한다. 필수(`context-mode`, `serena`, `i-have-adhd`)는 묻지 않고 항상 설치한다고 알린다. `obscura` 는 MCP 연결만 하고 바이너리는 사용자가 직접 설치해야 한다고 알린다 (`brew install obscura`). `binaries.installed` 에 `obscura` 가 있으면 저장된 선택과 무관하게 추천으로 표시한다. 고른 ID 를 쉼표로 이어 `SELECT` 로 둔다 (아무것도 안 고르면 빈 문자열).
 
 ## Step 2 — Marketplace·Plugin 설치
 
@@ -54,7 +54,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install_plugins.py" --select "$SELECT"
 
 출력: `[install_plugins]` 항목별 완료/실패, 복구한 키, 선택 안 함·설치돼 있음 목록, `N/M 완료` (모두 설치돼 있으면 `스킵`). 실패가 있으면 exit 1 — 실패 항목을 사용자에게 알린다.
 
-`obscura` 바이너리는 설치하지 않는다. `[install_plugins] obscura 바이너리 없음 — ...` 이 나오면 설치법을 사용자에게 그대로 전하고 대신 설치하지 않는다. 없는 동안 공개 웹도 browser-use 를 쓴다.
+`obscura` 바이너리는 설치하지 않는다. `[install_plugins] obscura 설치돼 있음 — ...` 은 그대로 전한다. `[install_plugins] obscura 바이너리 없음 — ...` 이 나오면 설치법을 사용자에게 그대로 전하고 대신 설치하지 않는다. 없는 동안 공개 웹도 browser-use 를 쓴다.
 
 Step 2 를 실행했으면 Step 4 도 실행한다 — `settings.json` 변경은 Step 4 만 기록한다 (빠뜨리면 Step 6 이 `동일` 로 보고).
 

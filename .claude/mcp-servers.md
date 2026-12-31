@@ -21,5 +21,5 @@ Tool names below are the tool part only. The full name depends on how the server
 ## Order of use
 - Code: Semble to locate by meaning → Serena for exact symbols and edits.
 - Use `Read` only for files you will edit; explore structure with Serena first when it is available.
-- Browser: public web → Obscura first. Not connected, or the page fails or renders wrong → say so once (binary missing → suggest `brew install obscura`, do not install it yourself), then use browser-use, else Claude in Chrome. localhost, private network or login → browser-use directly; never enable private-network access in Obscura.
+- Browser: Obscura installed → use it first for public web. Installed but no Obscura tools → suggest picking `obscura` in `jin init`. Not connected, or the page fails or renders wrong → say so once (binary missing → suggest `brew install obscura`, do not install it yourself), then use browser-use, else Claude in Chrome. localhost, private network or login → browser-use directly; never enable private-network access in Obscura.
 - Libraries: query Context7 before implementing an unfamiliar API.
