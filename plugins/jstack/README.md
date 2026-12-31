@@ -1,6 +1,6 @@
 # jstack
 
-Claude Code plugin: 13 skills for planning, specs, project docs (SoT), review and commits, plus 2 hooks.
+Claude Code plugin: 14 skills for planning, specs, project docs (SoT), review and commits, plus 3 hooks.
 
 ```sh
 claude plugin marketplace add cjinzy/jstack
