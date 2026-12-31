@@ -2,12 +2,12 @@
 
 [한국어](skills.md) · English · [README](../README.en.md)
 
-What each of the 13 jstack skills does, step by step. Call them with `/jstack:<skill>`; "(asks)" marks where the skill stops to ask you.
+What each of the 14 jstack skills does, step by step. Call them with `/jstack:<skill>`; "(asks)" marks where the skill stops to ask you.
 
 | Area | Skills |
 |---|---|
 | Start | [`claude-init`](#claude-init) · [`onboard`](#onboard) |
-| Plan | [`interview`](#interview) · [`ambition`](#ambition) · [`maestro`](#maestro) |
+| Plan | [`interview`](#interview) · [`ambition`](#ambition) · [`maestro`](#maestro) · [`task`](#task) |
 | Document | [`deepinit`](#deepinit) · [`sot-create`](#sot-create) · [`sot-verify`](#sot-verify) |
 | Review | [`cleanser`](#cleanser) · [`stress-review`](#stress-review) |
 | Finish | [`commit`](#commit) · [`mole-linear`](#mole-linear) |
@@ -115,6 +115,23 @@ What each of the 13 jstack skills does, step by step. Call them with `/jstack:<s
 
 **Output**: `.maestro/ledger.md`, tab-session reports `.maestro/reports/<name>.md`, a `.maestro/` line in git `info/exclude`, sub-sessions, and worktrees when needed.
 **Notes**: At most 5 active sessions, of which at most 2 run `ultracode` at once. Archiving means marking `archived` in the ledger and stopping the session if running (tabs are closed, worktrees and merged branches removed). Archived sessions get no new work; new work in that area goes to a new session.
+
+<a name="task"></a>
+
+## `task` — Write task state to `.jstack/`, pause, and pick it up in another session
+
+- **Invocation**: `/jstack:task [시작|중단|재개|끝] [task]` (start, pause, resume, done) — omit it and the skill picks from what you said. Auto-run: Claude picks it for "작업 중단", "작업 재개", "결정 기록", "jin task", "jin pause", "jin resume" requests
+- **When**: You want to stop and continue in another session, or keep a decision and its reason
+
+**How it works**
+1. Creates `.jstack/` in the main checkout and excludes it from git through `info/exclude`. A worktree uses the same folder
+2. Keeps one `tasks/<task>.md` per task with the goal, done criteria, finished work, next steps, items waiting on you, and cautions, and updates it after every step
+3. Appends each decision to `decisions.tsv` as one row, including whether you or the agent decided. Your decisions are never overturned without asking
+4. `중단` updates the file and stops. `재개` compares the file with the real git state, then continues from the next step. With several open tasks it lets you choose (asks)
+5. When a session starts or is compacted, a hook adds that session's own task in full and other open tasks as a list only
+
+**Output**: `.jstack/tasks/<task>.md`, `.jstack/decisions.tsv`
+**Notes**: Never commits; uncommitted changes are only listed. Nothing reaches other computers or teammates. A task you never started is lost if the window closes suddenly (open the conversation with `claude --resume`). `/clear` starts a new session, so even your own task shows only in the list; use `재개` to continue. It cannot save in plan mode. A committed `.jstack/` is never read, and outside git the list does not appear on its own.
 
 ---
 

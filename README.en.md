@@ -2,9 +2,9 @@
 
 [한국어](README.md) · English
 
-A Claude Code plugin with 13 skills for planning, specs, project documentation (SoT), review and commits, plus 2 hooks and a usage statusline.
+A Claude Code plugin with 14 skills for planning, specs, project documentation (SoT), review and commits, plus 3 hooks and a usage statusline.
 
-> Version `7.4.1` · License MIT
+> Version `7.5.0` · License MIT
 
 ## Install
 
@@ -30,6 +30,7 @@ How each skill works, step by step: **[docs/skills.en.md](docs/skills.en.md)**
 | Plan | [`interview`](docs/skills.en.md#interview) | Interviews you before building → spec file |
 | | [`ambition`](docs/skills.en.md#ambition) | Stretches a plan along three axes (Altitude, Depth, Range) and slices it into runnable pieces (Slice) |
 | | [`maestro`](docs/skills.en.md#maestro) | Turns the session into an orchestrator that delegates to sub-sessions (agents or herdr tabs) · manual only |
+| | [`task`](docs/skills.en.md#task) | Writes task state and decisions to `.jstack/` so you can pause and resume in another session |
 | Document | [`deepinit`](docs/skills.en.md#deepinit) | Analyzes the project → `AGENTS.md` |
 | | [`sot-create`](docs/skills.en.md#sot-create) | Builds `sot/`, a citable, checkable project docset |
 | | [`sot-verify`](docs/skills.en.md#sot-verify) | Checks `sot/` still matches the code and fixes it · manual only |
@@ -87,7 +88,7 @@ Always active once the plugin is installed.
 
 | Event | What it does |
 |---|---|
-| `SessionStart` | Auto-updates this marketplace repo (`git pull --ff-only`), re-registers the usage timer if init installed it and it went missing, moves copies left in `~/.claude/skills` by old versions to a backup folder, puts init's shell `statusLine` back if it is missing (removed by the old `mod-statusline`; settings.json backed up), removes the old `statusLine.refreshInterval: 1` that init used to add (settings.json backed up) |
+| `SessionStart` | Auto-updates this marketplace repo (`git pull --ff-only`), re-registers the usage timer if init installed it and it went missing, moves copies left in `~/.claude/skills` by old versions to a backup folder, puts init's shell `statusLine` back if it is missing (removed by the old `mod-statusline`; settings.json backed up), removes the old `statusLine.refreshInterval: 1` that init used to add (settings.json backed up), and if `.jstack/tasks/` has unfinished tasks, adds this session's own task in full and the rest as a list (a committed `.jstack/` is never read) |
 | `UserPromptSubmit` | In plan mode, asks whether to plan in ambition mode; if the message has the word `ambition`/`앰비션`, loads the `ambition` skill |
 
 ## Statusline

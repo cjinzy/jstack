@@ -2,12 +2,12 @@
 
 한국어 · [English](skills.en.md) · [README](../README.md)
 
-jstack 스킬 13개가 각각 어떻게 동작하는지 설명합니다. 호출은 `/jstack:<스킬>` 이고, "(질문)" 은 진행 중 사용자에게 묻는 지점입니다.
+jstack 스킬 14개가 각각 어떻게 동작하는지 설명합니다. 호출은 `/jstack:<스킬>` 이고, "(질문)" 은 진행 중 사용자에게 묻는 지점입니다.
 
 | 분류 | 스킬 |
 |---|---|
 | 시작 | [`claude-init`](#claude-init) · [`onboard`](#onboard) |
-| 계획 | [`interview`](#interview) · [`ambition`](#ambition) · [`maestro`](#maestro) |
+| 계획 | [`interview`](#interview) · [`ambition`](#ambition) · [`maestro`](#maestro) · [`task`](#task) |
 | 문서화 | [`deepinit`](#deepinit) · [`sot-create`](#sot-create) · [`sot-verify`](#sot-verify) |
 | 리뷰 | [`cleanser`](#cleanser) · [`stress-review`](#stress-review) |
 | 마무리 | [`commit`](#commit) · [`mole-linear`](#mole-linear) |
@@ -115,6 +115,23 @@ jstack 스킬 13개가 각각 어떻게 동작하는지 설명합니다. 호출�
 
 **결과물**: `.maestro/ledger.md`, tab 세션 보고 `.maestro/reports/<name>.md`, git `info/exclude` 의 `.maestro/` 한 줄, 하위 세션들, 필요하면 worktree.
 **주의**: active 세션은 최대 5개, 그중 `ultracode` 는 동시에 2개까지다. 보관은 원장에 `archived` 로 적고 실행 중이면 멈추는 것이다 (tab 은 닫고 worktree·머지된 브랜치는 지운다). 보관한 세션엔 다시 맡기지 않고, 같은 영역 새 일은 새 세션이 받는다.
+
+<a name="task"></a>
+
+## `task` — 작업 상태를 `.jstack/` 에 적어 중단하고 다른 세션에서 이어받는다
+
+- **호출**: `/jstack:task [시작|중단|재개|끝] [작업]` — 생략하면 말한 내용으로 고른다. 자동 실행: "작업 중단", "작업 재개", "결정 기록", "jin task", "jin pause", "jin resume" 요청이면 Claude 가 고른다
+- **언제**: 작업을 멈췄다가 다른 세션에서 이어 하거나, 정한 것과 이유를 남길 때
+
+**동작**
+1. 메인 체크아웃에 `.jstack/` 을 만들고 `info/exclude` 로 git 에서 제외한다. worktree 에서 불러도 같은 폴더를 쓴다
+2. 작업마다 `tasks/<작업>.md` 하나에 목표·완료 조건·끝난 일·다음 할 일·확인 대기·주의를 적고, 단계가 끝날 때마다 갱신한다
+3. 결정은 `decisions.tsv` 에 한 행씩 더한다. 사용자와 에이전트 중 누가 정했는지도 적고, 사용자가 정한 것은 묻지 않고 뒤집지 않는다
+4. `중단` 은 파일을 갱신하고 멈춘다. `재개` 는 파일을 실제 git 상태와 비교한 뒤 다음 할 일부터 한다. 열린 작업이 여럿이면 고르게 한다 (질문)
+5. 세션이 시작되거나 압축되면 hook 이 그 세션의 작업은 본문을, 나머지 열린 작업은 목록만 대화에 넣는다
+
+**결과물**: `.jstack/tasks/<작업>.md`, `.jstack/decisions.tsv`
+**주의**: 커밋하지 않는다 — 미커밋 변경은 파일 목록만 적는다. 다른 컴퓨터와 팀원에게는 전달되지 않는다. 시작하지 않은 작업은 창이 갑자기 닫히면 남지 않는다 (대화는 `claude --resume` 으로 연다). `/clear` 뒤에는 세션이 바뀌어 하던 작업도 목록으로만 보인다 — `재개` 로 잇는다. plan 모드에서는 저장할 수 없다. 커밋된 `.jstack/` 은 읽지 않고, git 이 아닌 폴더에서는 목록이 자동으로 뜨지 않는다.
 
 ---
 

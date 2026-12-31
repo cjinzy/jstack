@@ -15,6 +15,7 @@ description: jstack 사용 온보딩 — 상황별 워크플로(새 프로젝트
 2. plan 모드에서 ambition 계획 여부를 묻는다. 프롬프트에 `ambition` 을 쓰면 묻지 않고 적용.
 3. 버그 수정은 실패하는 테스트 먼저 → 수정 → 통과 확인 (CLAUDE.md 규칙).
 4. 끝은 실행 → 검증 → `jin commit` (메시지 작성 → 바로 커밋). push 는 직접.
+5. 도중에 멈추면 "작업 중단", 다른 세션에서 "작업 재개" (`task`, 상태는 `.jstack/`).
 
 ## 새 프로젝트
 1. `jin deepinit` — 프로젝트 분석 후 AGENTS.md 생성.
@@ -56,6 +57,7 @@ description: jstack 사용 온보딩 — 상황별 워크플로(새 프로젝트
 | interview | `jin interview` | 인터뷰 후 스펙 작성 |
 | ambition | plan 모드 질문 / `ambition` | 계획 3축 (Altitude·Depth·Range) + 쪼개기 |
 | maestro | `/jstack:maestro` | 오케스트레이션 세션 |
+| task | `/jstack:task` / "작업 중단" · "작업 재개" | 작업 상태·결정 기록 |
 | deepinit | `jin deepinit` | AGENTS.md 생성 |
 | sot-create | `jin sot` | SoT 문서셋 |
 | sot-verify | `/jstack:sot-verify` | SoT 검증 (수동) |

@@ -2,9 +2,9 @@
 
 한국어 · [English](README.en.md)
 
-Claude Code 플러그인입니다. 계획, 스펙, 프로젝트 문서화(SoT), 리뷰, 커밋을 돕는 스킬 13개와 hook 2개, 사용량 statusline 을 담았습니다.
+Claude Code 플러그인입니다. 계획, 스펙, 프로젝트 문서화(SoT), 리뷰, 커밋을 돕는 스킬 14개와 hook 3개, 사용량 statusline 을 담았습니다.
 
-> 버전 `7.4.1` · 라이선스 MIT
+> 버전 `7.5.0` · 라이선스 MIT
 
 ## 설치
 
@@ -30,6 +30,7 @@ claude plugin install jstack@jstack
 | 계획 | [`interview`](docs/skills.md#interview) | 구현 전 인터뷰 → 스펙 파일 |
 | | [`ambition`](docs/skills.md#ambition) | 계획을 세 축(Altitude·Depth·Range)으로 확장하고 실행 조각으로 쪼개기(Slice) |
 | | [`maestro`](docs/skills.md#maestro) | 세션을 오케스트레이터로 전환, 작업은 하위 세션(agent·herdr tab)에 위임 · 직접 호출만 |
+| | [`task`](docs/skills.md#task) | 작업 상태와 결정을 `.jstack/` 에 적어 중단하고 다른 세션에서 재개 |
 | 문서화 | [`deepinit`](docs/skills.md#deepinit) | 프로젝트 분석 → `AGENTS.md` |
 | | [`sot-create`](docs/skills.md#sot-create) | 인용·검증 가능한 프로젝트 문서셋 `sot/` 생성 |
 | | [`sot-verify`](docs/skills.md#sot-verify) | `sot/` 가 코드와 맞는지 검증·수정 · 직접 호출만 |
@@ -87,7 +88,7 @@ claude plugin install jstack@jstack
 
 | 이벤트 | 하는 일 |
 |---|---|
-| `SessionStart` | 이 마켓플레이스 저장소 자동 업데이트(`git pull --ff-only`), init 이 설치한 사용량 타이머가 사라졌으면 재등록, 예전 버전이 `~/.claude/skills` 에 남긴 사본을 백업 폴더로 이동, init 의 셸 `statusLine` 이 빠져 있으면 복원 (예전 `mod-statusline` 이 뺀 것, settings.json 백업), init 이 넣은 옛 `statusLine.refreshInterval: 1` 제거 (settings.json 백업) |
+| `SessionStart` | 이 마켓플레이스 저장소 자동 업데이트(`git pull --ff-only`), init 이 설치한 사용량 타이머가 사라졌으면 재등록, 예전 버전이 `~/.claude/skills` 에 남긴 사본을 백업 폴더로 이동, init 의 셸 `statusLine` 이 빠져 있으면 복원 (예전 `mod-statusline` 이 뺀 것, settings.json 백업), init 이 넣은 옛 `statusLine.refreshInterval: 1` 제거 (settings.json 백업), `.jstack/tasks/` 에 끝나지 않은 작업이 있으면 이 세션의 작업은 본문을, 나머지는 목록을 대화에 넣기 (커밋된 `.jstack/` 은 읽지 않음) |
 | `UserPromptSubmit` | plan 모드면 ambition 계획 여부를 묻게 하고, 메시지에 단어 `ambition`/`앰비션` 이 있으면 `ambition` 스킬을 로드 |
 
 ## Statusline
