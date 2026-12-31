@@ -1,6 +1,6 @@
 {
   "name": "jstack",
-  "version": "7.5.0",
+  "version": "7.5.1",
   "description": "Team-standard skills & hooks for Claude Code: 14 skills, SessionStart + UserPromptSubmit hooks, statusline",
   "author": {
     "name": "jin",

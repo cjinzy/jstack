@@ -24,7 +24,7 @@ description: jstack 사용 온보딩 — 상황별 워크플로(새 프로젝트
 ## 기능 개발
 1. 요구가 모호하면 `jin interview` — 질문으로 스펙 파일 확정.
 2. plan 모드에서 계획. 범위·깊이를 키우려면 `ambition` (Altitude·Depth·Range, `/jstack:ambition depth` 처럼 축 하나만도 가능). 키운 계획은 실행 조각으로 쪼갠다 (Slice).
-3. 승인 후 구현 → 테스트.
+3. 승인 후 구현 → 테스트 → `/verify` 로 앱을 띄워 확인 (Claude Code 내장). 실행 방법이 복잡하면 `/run-skill-generator` 로 한 번 기록해 둔다.
 4. `/code-review` 로 버그 리뷰, `/simplify` 로 정리 (Claude Code 내장).
 5. `jin commit`.
 

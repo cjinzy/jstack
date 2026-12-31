@@ -4,7 +4,7 @@
 
 A Claude Code plugin with 14 skills for planning, specs, project documentation (SoT), review and commits, plus 3 hooks and a usage statusline.
 
-> Version `7.5.0` · License MIT
+> Version `7.5.1` · License MIT
 
 ## Install
 
