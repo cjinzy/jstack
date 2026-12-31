@@ -1,4 +1,4 @@
-"""Step 2: 빠진 marketplace·plugin 만 설치하고, 이어서 필요한 바이너리를 설치한다.
+"""Step 2: 빠진 marketplace·plugin 만 설치하고, 빠진 바이너리는 설치법만 안내한다.
 
 `claude plugin` CLI 는 settings.json 을 통째로 다시 쓰면서
   - hook group 의 비표준 키(gstack 의 `_gstack_source` 등)를 버리고,
@@ -19,16 +19,17 @@ import sys
 import traceback
 from pathlib import Path
 
-from install_binaries import install_binaries
 from preflight import (
     CORE_PLUGINS,
     EXPECTED_MARKETPLACES,
+    MCP_HINTS,
     OPTIONAL_PLUGINS,
     SELECTION_FILE,
     SETTINGS_PATH,
     check_marketplaces,
     check_plugins,
     marketplaces_for,
+    missing_binaries,
     selected_plugins,
 )
 
@@ -138,7 +139,9 @@ def main() -> None:
     args = parser.parse_args()
     select = None if args.select is None else [p for p in args.select.split(",") if p]
     try:
-        failures = install(select=select) + install_binaries(selected_plugins())
+        failures = install(select=select)
+        for plugin, binary in missing_binaries(selected_plugins()).items():
+            print(f"[install_plugins] {binary} 바이너리 없음 — {MCP_HINTS[plugin]}")
         sys.exit(1 if failures else 0)
     except Exception:
         traceback.print_exc()

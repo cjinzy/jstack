@@ -12,7 +12,7 @@ readonly EXIT_NOT_FOUND=127
 readonly KO_FONT="/System/Library/Fonts/AppleSDGothicNeo.ttc"
 
 if ! command -v obscura >/dev/null; then
-  echo "obscura 바이너리 없음 → 'jin init' 재실행 또는 'brew install obscura'. 그동안 browser-use 사용." >&2
+  echo "obscura 바이너리 없음 → 직접 설치: brew install obscura. 그동안 browser-use 사용." >&2
   exit "$EXIT_NOT_FOUND"
 fi
 

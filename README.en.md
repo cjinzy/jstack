@@ -55,7 +55,7 @@ Run `/jstack:claude-init`; it asks before each step. Details: [docs/skills.en.md
 
 1. Checks what is already installed → runs only the missing steps
 2. Asks consent to overwrite files and which optional plugins to install
-3. Installs plugins — 3 required (`context-mode`, `serena`, `i-have-adhd`) + the optional ones you picked. Picking `obscura` also installs its binary through Homebrew
+3. Installs plugins — 3 required (`context-mode`, `serena`, `i-have-adhd`) + the optional ones you picked
 4. Clones this repo to `~/.claude/.jin-claude-repo/` → copies the statusline, `~/.claude/CLAUDE.md` and its include files, installs the usage timer (macOS launchd / Linux systemd)
 5. Merges `~/.claude/settings.json`
 6. Audits for conflicts (duplicate MCP servers, shadowed skills, clashing plugins) → applies only the fixes you pick
@@ -72,7 +72,7 @@ Keys written to `settings.json`:
 
 ## Browser
 
-The optional `obscura` plugin adds the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser over MCP. Routing rules live in `.claude/mcp-servers.md`.
+The optional `obscura` plugin adds the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser over MCP. Install the binary yourself: `brew install obscura` or a [release](https://github.com/h4ckf0r0day/obscura/releases). Routing rules live in `.claude/mcp-servers.md`.
 
 | Task | Tool |
 |---|---|

@@ -55,7 +55,7 @@ claude plugin install jstack@jstack
 
 1. 현재 설치 상태 점검 → 필요한 단계만 실행
 2. 덮어쓰기 동의 + 선택 플러그인 고르기
-3. 플러그인 설치 — 필수 3개(`context-mode`, `serena`, `i-have-adhd`) + 고른 선택 플러그인. `obscura` 를 고르면 Homebrew 로 바이너리도 설치
+3. 플러그인 설치 — 필수 3개(`context-mode`, `serena`, `i-have-adhd`) + 고른 선택 플러그인
 4. 이 저장소를 `~/.claude/.jin-claude-repo/` 에 clone → statusline, `~/.claude/CLAUDE.md` 와 보조 문서 복사, 사용량 타이머 설치 (macOS launchd / Linux systemd)
 5. `~/.claude/settings.json` 병합
 6. 설치 환경 충돌 점검 (MCP 중복, 스킬 가림, 충돌 플러그인) → 고른 해결책만 적용
@@ -72,7 +72,7 @@ claude plugin install jstack@jstack
 
 ## 브라우저
 
-선택 플러그인 `obscura` 는 [Obscura](https://github.com/h4ckf0r0day/obscura) headless 브라우저를 MCP 로 붙입니다. 규칙은 `.claude/mcp-servers.md` 에 있습니다.
+선택 플러그인 `obscura` 는 [Obscura](https://github.com/h4ckf0r0day/obscura) headless 브라우저를 MCP 로 연결합니다. 바이너리는 직접 설치하세요: `brew install obscura` 또는 [릴리스](https://github.com/h4ckf0r0day/obscura/releases). 규칙은 `.claude/mcp-servers.md` 에 있습니다.
 
 | 작업 | 도구 |
 |---|---|
