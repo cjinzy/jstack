@@ -47,7 +47,7 @@ OPTIONAL_PLUGINS: dict[str, str] = {
     "ponytail@ponytail": "최소 코드 모드 — 매 세션 규칙 주입",
     "ui-ux-pro-max@ui-ux-pro-max-skill": "UI/UX 디자인 DB (스타일·팔레트·폰트)",
     "browser-use@claude-plugins-official": "실제 Chrome 제어 (자동화·스크린샷)",
-    "obscura@jstack": "공개 웹 탐색·추출용 headless 브라우저 MCP (obscura 바이너리는 직접 설치)",
+    "obscura@jstack": "기본 브라우저 MCP, headless (obscura 바이너리는 직접 설치)",
     "html-plan@claude-community": "구현 계획을 인터랙티브 HTML 한 장으로",
     "typesafe@typesafe-ai": "TypeSafe System One API 스킬",
 }
@@ -109,6 +109,17 @@ def check_binaries(plugins: list[str]) -> dict:
     installed = [b for b in PLUGIN_BINARIES.values() if shutil.which(b)]
     missing = [b for p, b in PLUGIN_BINARIES.items() if p in plugins and b not in installed]
     return {"installed": installed, "missing": missing}
+
+
+def optional_report(plugins: list[str], installed: list[str]) -> dict:
+    """Step 1 플러그인 선택 질문 재료. selected = 질문 기본값.
+
+    저장된 선택(없으면 전부) + 바이너리가 이미 설치된 플러그인.
+    """
+    return {
+        p: {"description": d, "selected": p in plugins or PLUGIN_BINARIES.get(p) in installed}
+        for p, d in OPTIONAL_PLUGINS.items()
+    }
 
 
 def _load_settings() -> dict:
@@ -388,10 +399,7 @@ def run_preflight() -> dict:
     report["plugins"] = check_plugins(settings, plugins)
     # 정보 — init 이 설치하지 않으므로 recommendation 에 넣지 않는다.
     report["binaries"] = check_binaries(plugins)
-    # Step 1 플러그인 선택 질문 재료. selected = 저장된 선택(없으면 전부) → 질문 기본값.
-    report["optional_plugins"] = {
-        p: {"description": d, "selected": p in plugins} for p, d in OPTIONAL_PLUGINS.items()
-    }
+    report["optional_plugins"] = optional_report(plugins, report["binaries"]["installed"])
     stale = stale_synced_files()
     report["statusline"] = STATUSLINE_FILE not in stale
     # CLAUDE.md + @include 보조 문서

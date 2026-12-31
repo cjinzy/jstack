@@ -140,7 +140,7 @@ def guide_binaries(plugins: list[str]) -> None:
         elif binary not in status["installed"]:
             continue
         elif plugin in plugins:
-            message = f"설치돼 있음 — 공개 웹은 {binary} 사용"
+            message = f"설치돼 있음 — 기본 브라우저: {binary}"
         else:
             message = f"설치돼 있음 — 사용하려면 jin init 선택 플러그인에서 {plugin} 를 고르세요"
         print(f"[install_plugins] {binary} {message}")

@@ -76,8 +76,8 @@ The optional `obscura` plugin adds the [Obscura](https://github.com/h4ckf0r0day/
 
 | Task | Tool |
 |---|---|
-| Public web browsing, extraction | Obscura first when installed (`jin init` detects it and says so) |
-| localhost, login, visual checks, file upload, or Obscura missing/failing | browser-use, else Claude in Chrome |
+| Default (every web task) | Obscura — preselected by `jin init` when installed |
+| Only what Obscura can't do (localhost, logged-in Chrome, file upload, layout checks), or when it is missing/failing | browser-use, else Claude in Chrome |
 
 Private-network access, stealth and cookie storage stay off. Korean screenshots work on macOS only (copies the 55 MB system font into the plugin data folder).
 
