@@ -4,7 +4,7 @@
 
 A Claude Code plugin with 14 skills for planning, specs, project documentation (SoT), review and commits, plus 3 hooks and a usage statusline.
 
-> Version `7.5.1` · License MIT
+> Version `7.5.2` · License MIT
 
 ## Install
 
@@ -88,7 +88,7 @@ Always active once the plugin is installed.
 
 | Event | What it does |
 |---|---|
-| `SessionStart` | Auto-updates this marketplace repo (`git pull --ff-only`), re-registers the usage timer if init installed it and it went missing, moves copies left in `~/.claude/skills` by old versions to a backup folder, puts init's shell `statusLine` back if it is missing (removed by the old `mod-statusline`; settings.json backed up), removes the old `statusLine.refreshInterval: 1` that init used to add (settings.json backed up), and if `.jstack/tasks/` has unfinished tasks, adds this session's own task in full and the rest as a list (a committed `.jstack/` is never read) |
+| `SessionStart` | Auto-updates this marketplace repo (`git pull --ff-only`), re-registers the usage timer if init installed it and it went missing, moves copies left in `~/.claude/skills` by old versions to a backup folder, puts init's shell `statusLine` back if it is missing (removed by the old `mod-statusline`; settings.json backed up), removes the old `statusLine.refreshInterval: 1` that init used to add (settings.json backed up), and if `.jstack/tasks/` has unfinished tasks, adds this session's own task in full and the rest as a list (a `.jstack/` that is committed or came from elsewhere is never read) |
 | `UserPromptSubmit` | In plan mode, asks whether to plan in ambition mode; if the message has the word `ambition`/`앰비션`, loads the `ambition` skill |
 
 ## Statusline

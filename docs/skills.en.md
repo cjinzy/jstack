@@ -120,7 +120,7 @@ What each of the 14 jstack skills does, step by step. Call them with `/jstack:<s
 
 ## `task` — Write task state to `.jstack/`, pause, and pick it up in another session
 
-- **Invocation**: `/jstack:task [시작|중단|재개|끝] [task]` (start, pause, resume, done) — omit it and the skill picks from what you said. Auto-run: Claude picks it for "작업 중단", "작업 재개", "결정 기록", "jin task", "jin pause", "jin resume" requests
+- **Invocation**: `/jstack:task [시작|중단|재개|기록|끝] [task]` (start, pause, resume, record a decision, done) — omit it and the skill picks from what you said. Auto-run: Claude picks it for "작업 중단", "작업 재개", "결정 기록", "jin task", "jin pause", "jin resume" requests
 - **When**: You want to stop and continue in another session, or keep a decision and its reason
 
 **How it works**
@@ -131,7 +131,7 @@ What each of the 14 jstack skills does, step by step. Call them with `/jstack:<s
 5. When a session starts or is compacted, a hook adds that session's own task in full and other open tasks as a list only
 
 **Output**: `.jstack/tasks/<task>.md`, `.jstack/decisions.tsv`
-**Notes**: Never commits; uncommitted changes are only listed. Nothing reaches other computers or teammates. A task you never started is lost if the window closes suddenly (open the conversation with `claude --resume`). `/clear` starts a new session, so even your own task shows only in the list; use `재개` to continue. It cannot save in plan mode. A committed `.jstack/` is never read, and outside git the list does not appear on its own.
+**Notes**: Never commits; uncommitted changes are only listed. Nothing reaches other computers or teammates. A task you never started is lost if the window closes suddenly (open the conversation with `claude --resume`). `/clear` starts a new session, so even your own task shows only in the list; use `재개` to continue. It cannot save in plan mode. A `.jstack/` that is committed or was not created on this computer is never read, since it may hold malicious instructions. Outside git the list does not appear on its own. With a bare repository plus worktrees, each worktree gets its own `.jstack/`, which is deleted along with the worktree.
 
 ---
 

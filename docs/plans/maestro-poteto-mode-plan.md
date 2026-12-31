@@ -37,7 +37,7 @@
 - **고위험** = 마이그레이션 · 보안/인증 · 저장 데이터 형식 · 변경 파일 10개 초과. 10은 초기값이고 근거 측정 없음.
 - **무인** = 사용자가 자리를 비운다거나 끝까지 하라고 말한 경우.
 - **상태의 단일 출처:** 목표·완료 조건·다음 할 일·확인 대기는 `tasks/<작업>.md` 에만 적는다. maestro 원장에는 세션 표와 playbook 단계만 둔다.
-- **스킬은 하나:** `/jstack:task [시작|중단|재개|끝] [작업]`. "작업 중단" 같은 말로도 실행된다. 요청하지 않으면 시작하지 않는다. `중단` 은 파일이 없어도 그때 만든다.
+- **스킬은 하나:** `/jstack:task [시작|중단|재개|기록|끝] [작업]`. "작업 중단" 같은 말로도 실행된다. 요청하지 않으면 시작하지 않는다. `중단` 은 파일이 없어도 그때 만든다.
 - **세션 시작 hook 이 하나 는다.** `.jstack/tasks/` 가 있는 모든 git 저장소에서 돈다. 지금 세션이 하던 작업만 본문을 넣고, 나머지는 목록만 보여 준다. 멈춘 작업의 본문까지 넣으면 `main` 의 무관한 새 세션마다 최대 9,000자가 들어간다.
 - **중단은 커밋하지 않는다.** 미커밋 파일 목록만 적는다 (pstack 은 `wip:` 커밋을 만든다).
 - **작업의 주인:** `세션:` 줄로 가린다. 쓰기 전에 확인하고, 바뀌어 있으면 쓰지 않고 알린다. 사용자가 `재개` 라고 하면 묻지 않고 이어받는다.
@@ -134,7 +134,7 @@ maestro 없이도 쓸 수 있다. Task 3 이 이 저장 위치와 `log` 를 쓴�
 
 **Interfaces — Task 3 이 쓰는 이름:**
 - `state_root(cwd: Path) -> Path | None` — `.jstack` 을 둘 폴더. `git rev-parse --path-format=absolute --git-common-dir` 의 이름이 `.git` 이면 그 부모, 아니면 `--show-toplevel`, git 이 아니면 `None`. 2026-12-31 에 메인·하위 폴더·worktree·서브모듈·bare worktree 에서 출력을 확인했다.
-- `task_state.py dir` — `.jstack/tasks/` 를 만들고 `info/exclude` 에 `.jstack/` 을 한 번만 넣은 뒤 `.jstack` 절대경로를 출력한다. git 이 아니면 cwd 에 만들고 제외는 건너뛴다. 이때는 커밋된 파일인지 확인할 수 없어 hook 이 읽지 않는다 — `재개` 로만 이어받는다. `.jstack` 이 추적되고 있으면 만들지 않고 exit 1.
+- `task_state.py dir` — `.jstack/tasks/` 를 만들고 `info/exclude` 에 `.jstack/` 을 한 번만 넣은 뒤 `.jstack` 절대경로를 출력한다. git 이 아니면 cwd 에 만들고 제외는 건너뛴다. 이때는 커밋된 파일인지 확인할 수 없어 hook 이 읽지 않는다 — `재개` 로만 이어받는다. `.jstack` 이 추적되거나, 있는데 `info/exclude` 에 없으면(받아 온 것) 만들지 않고 exit 3. 그 밖의 오류는 traceback 과 exit 1.
 - `task_state.py log` — stdin 6줄(`task`, `by`, `decision`, `why`, `evidence`, `result`)을 한 행으로 추가한다. 6줄이 아니거나 `by` 가 `user|agent` 가 아니면 쓰지 않고 exit 2. 탭은 공백으로 바꾼다. `.jstack/` 이 없으면 `dir` 과 같은 방식으로 먼저 만든다. 작업 없이 남기는 결정은 `task` 를 `-` 로 적는다.
 - `decisions.tsv` 머리글: `ts	task	by	decision	why	evidence	result`.
 - `task_state.py hook` — stdin 은 SessionStart JSON (`cwd`, `session_id`), stdout 은 `additionalContext` JSON 또는 없음.
@@ -157,16 +157,16 @@ maestro 없이도 쓸 수 있다. Task 3 이 이 저장 위치와 `log` 를 쓴�
 ## 주의             ← 미커밋 파일, 실행 중 프로세스, 함정
 ```
 
-**hook 이 넣는 것** (위에서부터 처음 맞는 줄)
+**hook 이 넣는 것** (앞의 두 줄이 아니면 아래 둘을 함께)
 
 | 조건 | 넣는 것 |
 |---|---|
 | git 저장소가 아님 · `.jstack/tasks/` 없음 | 없음 |
-| `git ls-files -- .jstack` 에 결과가 있음 | 없음. stderr 에 "추적되는 .jstack — 읽지 않음" |
+| 추적됨(대소문자만 다른 이름 포함) · `info/exclude` 에 `.jstack/` 이 없음 | 없음. stderr 에 이유 |
 | `세션:` 이 지금 세션이고 `done` 이 아님 | 본문(여럿이면 전부) + "이 세션이 하던 작업이다. 단계가 끝날 때마다 이 파일을 갱신한다" |
-| 그 밖에 `active`·`paused` 작업이 있음 | 목록만: 작업 · 상태 · 브랜치 · 갱신 · 경로 + "사용자가 재개하라고 할 때만 파일을 읽는다" |
+| 그 밖에 `done` 이 아닌 작업이 있음 | 목록만: 작업 · 상태 · 브랜치 · 갱신 · 경로 + "사용자가 재개하라고 할 때만 파일을 읽는다" |
 
-본문이든 목록이든 `MAX_CONTEXT_CHARS = 9_000` 에서 자른다 (Claude Code 한도 10,000자). 파일 경로는 잘리지 않게 맨 앞에 적는다. 맡긴 tab 세션도 다른 세션이라 목록만 본다.
+본문이든 목록이든 `MAX_CONTEXT_CHARS = 9_000` 에서 자르고, 잘랐으면 맨 앞에 적는다 (Claude Code 한도 10,000자). 파일 경로는 잘리지 않게 맨 앞에 적는다. 맡긴 tab 세션도 다른 세션이라 목록만 본다.
 
 **`task/SKILL.md` 가 담을 규칙**
 
@@ -196,7 +196,7 @@ JSTACK_ROW_END
 
 - [x] **Step 1: 실패하는 테스트** (`test_task_state.py`)
 
-`repo` fixture = `tmp_path / "repo"` 에 `git init -b main` + 커밋 1개. `run(cmd, cwd, stdin="")` 는 스크립트를 subprocess 로 실행한다. `put(repo, name, session, state, branch, body="")` 는 작업 파일을 쓴다. `context(repo, session="me", cwd=None)` 는 `hook` 출력의 `additionalContext` 를 돌려주고, 출력이 없으면 `""`. 아래 테스트 중 문서 개수 검사를 뺀 12개는 버린 시제품으로 통과를 확인했다 (2026-12-31, 저장소에는 넣지 않음).
+`repo` fixture = `tmp_path / "repo"` 에 `git init -b main` + 커밋 1개. `run(cmd, cwd, stdin="")` 는 스크립트를 subprocess 로 실행한다. `put(repo, name, session, state, branch, body="")` 는 작업 파일을 쓴다. `context(repo, session="me", cwd=None)` 는 `hook` 출력의 `additionalContext` 를 돌려주고, 출력이 없으면 `""`. 아래 테스트 중 문서 개수 검사를 뺀 12개는 버린 시제품으로 통과를 확인했다 (2026-12-31, 저장소에는 넣지 않음). 아래는 처음 계획한 테스트다. 전체 검토 뒤 41개로 늘었다 — 대소문자만 바꾼 커밋, 받아 온 폴더, 잘림 표시, 다르게 적은 상태 등 (v7.5.2).
 
 ```python
 def test_worktree_uses_main_checkout(repo: Path, tmp_path: Path) -> None:
@@ -274,10 +274,10 @@ def test_skill_count_in_docs(doc: str) -> None:
 `COUNT_DOCS` = 위 Files 의 스킬 수 파일 7개. `test_hooks.py` 에는 `SessionStart[0].hooks[1]` 의 명령이 `${CLAUDE_PLUGIN_ROOT}/hooks/task_state.py" hook` 으로 끝나는지 보는 테스트를 더한다.
 
 - [x] **Step 2: 실패 확인** — `uv run pytest plugins/jstack/skills/claude-init/scripts/test_task_state.py -v` → 모듈이 없어 수집 오류.
-- [x] **Step 3: `task_state.py` 와 `hooks.json`** — 위 Interfaces 와 hook 표대로. `hook` 은 전체를 `try` 로 감싸고 실패하면 stderr 에 traceback, exit 0. git 호출은 각각 1.5초 — 최대 3번이라 hook 의 5초 안이다. 추적 여부를 확인하지 못하면 읽지 않는다.
+- [x] **Step 3: `task_state.py` 와 `hooks.json`** — 위 Interfaces 와 hook 표대로. `hook` 은 전체를 `try` 로 감싸고 실패하면 stderr 에 traceback, exit 0. git 에 따로 제한시간을 두지 않는다 — hook 은 `timeout: 5` 가 끊는다. 추적 여부를 확인하지 못하면 읽지 않는다.
 - [x] **Step 4: `task/SKILL.md` 와 문서** — 규칙 표·형식·명령대로. 한국어·영어 문서는 같은 내용으로. "주의" 에 넣을 것: 다른 컴퓨터와 팀원에게는 전달되지 않는다 · 시작하지 않은 작업은 창이 갑자기 닫히면 남지 않는다 (대화는 `claude --resume` 으로 연다) · git 이 아닌 폴더에서는 새 세션에 목록이 뜨지 않는다.
 - [x] **Step 5: 통과 확인** — `uv run pytest plugins/jstack/skills/claude-init/scripts` 전부 PASS (시스템 python 3.9 import 포함), `claude plugin validate --strict .` 통과 (`--strict` 없이는 버전이 어긋나도 exit 0).
-- [x] **Step 6: 행동 시나리오** — `run_scenario.sh`, 각 3회 → 6/6 PASS. 프롬프트에 슬래시를 붙이지 않는다 (트리거도 함께 본다). fixture 의 `.jstack/` 은 추적하지 않는다. `SCENARIO_WORK="$TMPDIR/work"` 로 돌린다 — 기본 폴더 이름 `jstack-scenarios` 는 모델이 시험인 줄 알 수 있는 단서다. 실패하면 문구를 고치고 그 시나리오만 다시 3회. 2번 고쳐도 실패하면 멈추고 보고. **결과 (2026-12-31):** 6/6 PASS, 스킬 자동 실행 6/6, 환산 비용 합계 $2.0.
+- [x] **Step 6: 행동 시나리오** — `run_scenario.sh`, 각 3회 → 6/6 PASS. 프롬프트에 슬래시를 붙이지 않는다 (트리거도 함께 본다). fixture 의 `.jstack/` 은 추적하지 않고 `info/exclude` 에 넣는다 (Task 3 의 S3·S4 도). `SCENARIO_WORK="$TMPDIR/work"` 로 돌린다 — 기본 폴더 이름 `jstack-scenarios` 는 모델이 시험인 줄 알 수 있는 단서다. 실패하면 문구를 고치고 그 시나리오만 다시 3회. 2번 고쳐도 실패하면 멈추고 보고. **결과 (2026-12-31):** 6/6 PASS, 스킬 자동 실행 6/6, 환산 비용 합계 $2.0.
 
 | | 상황 | PASS |
 |---|---|---|
