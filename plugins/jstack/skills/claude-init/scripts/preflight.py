@@ -9,6 +9,7 @@ from __future__ import annotations  # `X | None` 주석 — SKILL.md 가 시스�
 import filecmp
 import json
 import platform
+import shutil
 import subprocess
 import sys
 import traceback
@@ -46,6 +47,7 @@ OPTIONAL_PLUGINS: dict[str, str] = {
     "ponytail@ponytail": "최소 코드 모드 — 매 세션 규칙 주입",
     "ui-ux-pro-max@ui-ux-pro-max-skill": "UI/UX 디자인 DB (스타일·팔레트·폰트)",
     "browser-use@claude-plugins-official": "실제 Chrome 제어 (자동화·스크린샷)",
+    "obscura@jstack": "공개 웹 탐색·추출용 headless 브라우저 MCP (Homebrew 로 obscura 도 설치)",
     "html-plan@claude-community": "구현 계획을 인터랙티브 HTML 한 장으로",
     "typesafe@typesafe-ai": "TypeSafe System One API 스킬",
 }
@@ -59,7 +61,10 @@ EXPECTED_MARKETPLACES: dict[str, str] = {
     "claude-community": "anthropics/claude-plugins-community",
     "i-have-adhd": "ayghri/i-have-adhd",
     "typesafe-ai": "typesafe-ai/skills",
+    "jstack": "cjinzy/jstack",
 }
+# 플러그인 → PATH 에 필요한 바이너리 (= Homebrew core formula 이름). install_binaries.py 가 설치.
+PLUGIN_BINARIES = {"obscura@jstack": "obscura"}
 # 사용자 선택 저장 (~/.claude 기준). 없으면 선택 플러그인 전부 = 선택 기능 이전 init 과 동일.
 SELECTION_FILE = ".jin-claude-plugins.json"
 
@@ -91,8 +96,14 @@ PLUGIN_MCP_PREFIX = "plugin:"
 MCP_HINTS = {
     "serena@claude-plugins-official": "uv(uvx) 설치 확인",
     "context-mode@context-mode": "node 설치 확인",
+    "obscura@jstack": "obscura 설치 확인 (brew install obscura). 그동안 browser-use 사용",
 }
 MCP_DEFAULT_HINT = "`claude mcp list` 로 오류 확인 후 plugin 재설치"
+
+
+def missing_binaries(plugins: list[str]) -> list[str]:
+    """플러그인들이 쓰는 바이너리 중 PATH 에 없는 것."""
+    return [b for p, b in PLUGIN_BINARIES.items() if p in plugins and shutil.which(b) is None]
 
 
 def _load_settings() -> dict:
@@ -335,6 +346,7 @@ def determine_recommendation(report: dict) -> str:
     all_ok = (
         report["marketplaces"]["ok"] == report["marketplaces"]["total"]
         and report["plugins"]["ok"] == report["plugins"]["total"]
+        and not report.get("binaries", {}).get("missing")
         and report["statusline"] is True
         and not report["claude_md"]["missing"]
         and report["settings"]["complete"] is True
@@ -370,6 +382,7 @@ def run_preflight() -> dict:
     plugins = selected_plugins()
     report["marketplaces"] = check_marketplaces(settings, marketplaces_for(plugins))
     report["plugins"] = check_plugins(settings, plugins)
+    report["binaries"] = {"missing": missing_binaries(plugins)}
     # Step 1 플러그인 선택 질문 재료. selected = 저장된 선택(없으면 전부) → 질문 기본값.
     report["optional_plugins"] = {
         p: {"description": d, "selected": p in plugins} for p, d in OPTIONAL_PLUGINS.items()

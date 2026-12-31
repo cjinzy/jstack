@@ -4,7 +4,7 @@
 
 A Claude Code plugin with 13 skills for planning, specs, project documentation (SoT), review and commits, plus 2 hooks and a usage statusline.
 
-> Version `7.3.0` · License MIT
+> Version `7.4.0` · License MIT
 
 ## Install
 
@@ -55,7 +55,7 @@ Run `/jstack:claude-init`; it asks before each step. Details: [docs/skills.en.md
 
 1. Checks what is already installed → runs only the missing steps
 2. Asks consent to overwrite files and which optional plugins to install
-3. Installs plugins — 3 required (`context-mode`, `serena`, `i-have-adhd`) + the optional ones you picked
+3. Installs plugins — 3 required (`context-mode`, `serena`, `i-have-adhd`) + the optional ones you picked. Picking `obscura` also installs its binary through Homebrew
 4. Clones this repo to `~/.claude/.jin-claude-repo/` → copies the statusline, `~/.claude/CLAUDE.md` and its include files, installs the usage timer (macOS launchd / Linux systemd)
 5. Merges `~/.claude/settings.json`
 6. Audits for conflicts (duplicate MCP servers, shadowed skills, clashing plugins) → applies only the fixes you pick
@@ -69,6 +69,17 @@ Keys written to `settings.json`:
 | Only if missing | `enableAllProjectMcpServers: true`, `skipDangerousModePermissionPrompt: true`, `permissions.defaultMode: plan`, `language: korean`, `effortLevel: high`, `model: opus`, `advisorModel: fable` |
 
 `enableAllProjectMcpServers` and `skipDangerousModePermissionPrompt` connect project `.mcp.json` servers without approval and skip the bypass-permissions mode warning. Set them to `false` to opt out — init keeps your value.
+
+## Browser
+
+The optional `obscura` plugin adds the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser over MCP. Routing rules live in `.claude/mcp-servers.md`.
+
+| Task | Tool |
+|---|---|
+| Public web browsing, extraction | Obscura first |
+| localhost, login, visual checks, file upload, or Obscura missing/failing | browser-use, else Claude in Chrome |
+
+Private-network access, stealth and cookie storage stay off. Korean screenshots work on macOS only (copies the 55 MB system font into the plugin data folder).
 
 ## Hooks
 
@@ -114,6 +125,7 @@ plugins/jstack/
   skills/<skill>/SKILL.md         skills (with scripts/, templates/)
   hooks/                          SessionStart and UserPromptSubmit hooks
   scripts/                        statusline, timer installer
+plugins/obscura/                  Obscura MCP plugin (optional)
 src/jin_claude/                   fetch-claude-usage (usage CLI)
 docs/skills.en.md                 how each skill works
 ```

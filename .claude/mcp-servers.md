@@ -11,7 +11,8 @@ Tool names below are the tool part only. The full name depends on how the server
 | Issue tracking | Linear | invoke the `mole-linear` skill first | claude.ai connector (per account), else user MCP `linear-server` (`mole-linear` setup) |
 | Code search by meaning | Semble | `search`, `find_related` | personal |
 | Long-term memory | Hindsight | `retain`, `recall` — rules: @memory-routing.md | personal |
-| Browser automation, UI testing | browser-use | `browser_exec`, `browser_screenshot` | init optional (plugin `browser-use`) |
+| Public web browsing, extraction (no login) | Obscura | `browser_navigate` → `browser_snapshot`, `browser_markdown` | init optional (plugin `obscura`) |
+| Browser automation, UI testing: localhost, logged-in sites, visual checks, file upload. Fallback for Obscura | browser-use | `browser_exec`, `browser_screenshot` | init optional (plugin `browser-use`) |
 | Web search with citations | Tavily | search / extract (needs API key) | personal |
 | Knowledge graph / RAG | GBrain | what it exposes | personal |
 | Context compression | Headroom | `headroom_compress`, `headroom_retrieve` | personal |
@@ -20,4 +21,5 @@ Tool names below are the tool part only. The full name depends on how the server
 ## Order of use
 - Code: Semble to locate by meaning → Serena for exact symbols and edits.
 - Use `Read` only for files you will edit; explore structure with Serena first when it is available.
+- Browser: public web → Obscura first. Not connected, or the page fails or renders wrong → say so once (`brew install obscura` if the binary is missing), then use browser-use, else Claude in Chrome. localhost, private network or login → browser-use directly; never enable private-network access in Obscura.
 - Libraries: query Context7 before implementing an unfamiliar API.

@@ -27,7 +27,7 @@ What each of the 13 jstack skills does, step by step. Call them with `/jstack:<s
 **How it works**
 1. `preflight.py` checks the install and only the steps for missing items run. If nothing is missing, you pick rerun, change plugin selection only, conflict audit only, or quit (asks)
 2. It lists the files it will overwrite and asks for consent and a usage-polling interval (1/3/5/10 min, 5 recommended). Decline and plugin install, repo sync and settings merge are skipped (asks)
-3. You pick optional plugins. Missing required plugins (`context-mode`, `serena`, `i-have-adhd`) and missing picked ones are installed (asks)
+3. You pick optional plugins. Missing required plugins (`context-mode`, `serena`, `i-have-adhd`) and missing picked ones are installed. Picking `obscura` also installs its binary from Homebrew core; if that fails, init says browser-use will be used instead (asks)
 4. Clones or pulls the `jstack` repo into `~/.claude/.jin-claude-repo/` and copies the statusline, `CLAUDE.md` and its include docs to `~/.claude/`. Also sets up a venv and a usage timer
 5. Merges `~/.claude/settings.json`: team-required keys are overwritten, personal keys (`model`, `language`, …) are added only if absent
 6. Re-checks the install, checks MCP connections, then runs a conflict audit. You pick which fixes to apply (asks)
